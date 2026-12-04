@@ -9,24 +9,28 @@ export const metadata = {
 };
 
 const CSS = `
-.dl-page{--bg:#0e0e11;--card:#17171b;--border:#2a2a31;--text:#f1f1f3;--muted:#9a9aa5;--primary:#e0231c;
+.dl-page{--bg:#ffffff;--card:#ffffff;--border:#e6e7ea;--text:#17181c;--muted:#5f636b;--primary:#f52e14;
   min-height:100vh;background:var(--bg);color:var(--text);font-family:var(--font-geist-sans),"DM Sans",sans-serif;
-  display:flex;flex-direction:column;align-items:center;padding:64px 20px 80px;position:relative;overflow-x:clip}
-.dl-page::before{content:"";position:absolute;inset:0 0 auto;height:620px;pointer-events:none;
-  background:radial-gradient(ellipse 60% 70% at 50% 0%,rgba(224,35,28,.20),transparent 70%)}
+  display:flex;flex-direction:column;align-items:center;padding:30px 20px 80px;position:relative;overflow-x:clip}
+.dl-page::before{content:"";position:absolute;inset:0 0 auto;height:420px;pointer-events:none;
+  background:radial-gradient(ellipse 60% 55% at 50% 0%,rgba(245,46,20,.06),transparent 70%)}
+.dl-top{width:100%;max-width:960px;display:flex;position:relative;z-index:2;margin-bottom:28px}
+.dl-topback{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--muted);text-decoration:none;transition:color .15s}
+.dl-topback:hover{color:var(--text)}
+.dl-topback svg{width:16px;height:16px;flex:none}
 .dl-inner{position:relative;width:100%;max-width:680px;text-align:center}
-.dl-icon{width:96px;height:96px;border-radius:22px;display:block;margin:0 auto 26px;box-shadow:0 24px 60px -20px rgba(224,35,28,.5)}
+.dl-icon{width:96px;height:96px;border-radius:22px;display:block;margin:30px auto 26px;box-shadow:0 20px 50px -24px rgba(20,20,30,.38)}
 .dl-kicker{font-family:var(--font-geist-mono),monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
-.dl-title{font-family:var(--font-space-grotesk),"Space Grotesk",sans-serif;font-size:clamp(34px,6vw,54px);font-weight:600;line-height:1.08;margin:14px 0 16px;letter-spacing:-.01em}
+.dl-title{font-family:var(--font-space-grotesk),"Space Grotesk",sans-serif;font-size:clamp(36px,6.2vw,58px);font-weight:700;line-height:1.05;margin:14px 0 16px;letter-spacing:-.015em}
 .dl-title span{color:var(--primary)}
 .dl-sub{font-size:16px;line-height:1.7;color:var(--muted);max-width:520px;margin:0 auto 34px}
 .dl-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:0 26px;height:56px;border-radius:11px;font-size:16px;font-weight:600;
-  text-decoration:none;border:1px solid transparent;background:var(--primary);color:#fff;cursor:pointer;transition:opacity .15s,transform .15s;box-shadow:0 12px 34px -12px rgba(224,35,28,.6)}
-.dl-btn:hover{opacity:.93;transform:translateY(-1px)}
+  text-decoration:none;border:1px solid transparent;background:var(--text);color:#fff;cursor:pointer;transition:opacity .15s,transform .15s;box-shadow:0 16px 36px -18px rgba(20,20,30,.5)}
+.dl-btn:hover{opacity:.92;transform:translateY(-1px)}
 .dl-btn svg{width:20px;height:20px;flex:none}
 .dl-hint{margin-top:16px;font-size:13.5px;line-height:1.6;color:var(--muted)}
 .dl-hint b{color:var(--text);font-weight:600}
-.dl-hint code{font-family:var(--font-geist-mono),monospace;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:5px;padding:1px 6px;font-size:12px}
+.dl-hint code{font-family:var(--font-geist-mono),monospace;background:#f4f5f7;border:1px solid var(--border);border-radius:5px;padding:1px 6px;font-size:12px}
 .dl-note{margin-top:40px;padding-top:26px;border-top:1px solid var(--border);display:grid;gap:12px;text-align:left}
 .dl-note-row{display:flex;gap:12px;font-size:13.5px;line-height:1.6;color:var(--muted)}
 .dl-note-row b{color:var(--text);font-weight:600}
@@ -55,6 +59,12 @@ export default function DownloadPage() {
   return (
     <main className="dl-page">
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
+      <div className="dl-top">
+        <Link className="dl-topback" href="/dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          Back to dashboard
+        </Link>
+      </div>
       <div className="dl-inner">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/spectre-app-icon.png" alt="SPECTRE app icon" className="dl-icon" width={96} height={96} />
