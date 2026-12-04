@@ -53,7 +53,14 @@ export const SPECTRE_TEMPLATE_CSS = String.raw`
 .spectre-page .mb-6 { margin-bottom: 24px; }
 .spectre-page button { font-family: inherit; }
 /* Three hero CTAs (incl. Download) wrap instead of overflowing on narrow screens. */
-.spectre-page .hero-actions { flex-wrap: wrap; }
+.spectre-page .hero-actions { flex-wrap: wrap; gap: 14px; margin-top: 32px; }
+/* Bigger, bolder hero buttons with distinct colours: red primary, black
+ * secondary, outline tertiary. */
+.spectre-page .cta-lg { height: 62px; padding: 0 34px; font-size: 16px; border-radius: 13px; font-weight: 600; }
+.spectre-page .cta-lg svg { width: 18px; height: 18px; }
+.spectre-page .cta-accent { background: var(--primary); color: #fff; border-color: transparent; box-shadow: 0 18px 38px -16px color-mix(in oklab, var(--primary) 70%, transparent); }
+.spectre-page .cta-accent:hover { opacity: .93; transform: translateY(-1px); }
+@media (max-width: 760px) { .spectre-page .cta-lg { height: 54px; padding: 0 24px; font-size: 15px; } .spectre-page .hero-actions .cta-lg { flex: 1 1 100%; } }
 
 /* The .tone-N classes set fill (for bars and legend dots), but the Source Mix
  * donut is a stroked ring whose <circle fill="none"> is overridden by that CSS.

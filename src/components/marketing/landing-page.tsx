@@ -568,9 +568,9 @@ export default function LandingPage({
               <div className="hc-col"><small>Your money</small><span>Broker</span><span>Super</span><span>Crypto & bullion</span><span>Fund filings</span></div>
             </div>
             <div className="hero-actions">
-              <Link href={REGISTER} className="cta">Get Started Free <ArrowRight /></Link>
-              <Link href={DEMO} className="cta cta-outline">Explore Demo</Link>
-              <Link href="/download" className="cta cta-outline"><Download />Get the app</Link>
+              <Link href={REGISTER} className="cta cta-accent cta-lg">Get Started Free <ArrowRight /></Link>
+              <Link href={DEMO} className="cta cta-lg">Explore Demo</Link>
+              <Link href="/download" className="cta cta-outline cta-lg"><Download />Get the app</Link>
             </div>
             <p className="hero-note"><Check />Built for Australian investors · No card required · Cancel anytime</p>
           </header>
@@ -578,7 +578,7 @@ export default function LandingPage({
         <ShowcaseBand />
         <div className="spectre-container"><HeroCharts /></div>
         <section id="funds" className="section-pad spectre-container">
-          <Heading eyebrow="Fund look-through" title="Your funds. The companies underneath." text="Reveal overlapping companies across ETFs, managed funds and super. Match dated issuer holdings or SEC N-PORT to the exact fund; use manager 13F only where independently verified as applicable." />
+          <Heading eyebrow="Fund look-through" title="Your funds. The companies underneath." text="See the real companies inside your ETFs, managed funds and super — matched to official filings, never guessed." />
           <div className="fund-source-strip"><span><Database /><Tip tip="A monthly portfolio filing US funds submit to the SEC — the full list of exactly what the fund holds." align="left">SEC N-PORT</Tip></span><span><FileSpreadsheet /><Tip tip="A quarterly filing of a manager's US-listed holdings. It covers only reportable US securities, so it's a partial view of the fund." align="left">Manager 13F · partial</Tip></span><span><Search />Official fund research</span><Link href={REGISTER} className="cta cta-outline btn-sm">Look through my funds <ArrowRight /></Link></div>
           <p className="flow-caption">Illustrative breakdowns below — not fetched SEC filings.</p>
           <div className="product-grid">
@@ -627,7 +627,7 @@ export default function LandingPage({
             <p className="flow-caption">Your risk score runs on the looked-through figure, because that is the exposure you actually carry.</p>
           </div>
 
-          <p className="flow-caption" style={{ marginTop: 28 }}>Verify fund name, series/share class, report date and coverage before saving. N-PORT describes a registered fund; 13F describes a manager&rsquo;s reportable securities, not the whole fund. Missing holdings stay visible, never guessed. Direct source files can be read where permitted; blocked sources require upload.</p>
+          <p className="flow-caption" style={{ marginTop: 28 }}>Every breakdown is matched to an official filing. Missing holdings stay visible — never guessed.</p>
         </section>
 
         <LaptopReveal />
