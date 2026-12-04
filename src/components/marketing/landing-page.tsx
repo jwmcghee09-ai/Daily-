@@ -501,7 +501,7 @@ export default function LandingPage({
       {/* eslint-disable-next-line @next/next/no-page-custom-font */}
       <link
         rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
       />
       <style dangerouslySetInnerHTML={{ __html: SPECTRE_TEMPLATE_CSS }} />
       <main className="spectre-page">
@@ -527,7 +527,7 @@ export default function LandingPage({
           <header className="hero-intro">
             {checkoutMessage ? <div className={`checkout-banner ${checkoutState === "success" ? "success" : ""}`}>{checkoutMessage}</div> : null}
             <span className="eyebrow"><Plug />The connector for your AI · Australia</span>
-            <h1>Plug your AI into<br /><span>your real portfolio.</span></h1>
+            <h1>Your AI.<br />Your whole portfolio.<br /><span>One connection.</span></h1>
             <p>One link gives your AI your real holdings, the companies inside your funds, and risk numbers that are actually right.</p>
             <div className="hero-connector" aria-label="How SPECTRE connects">
               <div className="hc-col"><small>Your AI</small><span>Claude</span><span>ChatGPT</span><span>Cursor</span><span>Ollama</span></div>

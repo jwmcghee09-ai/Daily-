@@ -29,7 +29,7 @@ export const SPECTRE_TEMPLATE_CSS = String.raw`
   --chart-3: oklch(0.398 0.07 227.392);
   --chart-4: oklch(0.828 0.189 84.429);
   --chart-5: oklch(0.769 0.188 70.08);
-  --spectre-dark: oklch(0.17 0.006 25);
+  --spectre-dark: #121318;
   --spectre-dark-muted: oklch(0.72 0.005 60);
   --spectre-dark-line: oklch(0.32 0.004 25);
   --spectre-teal: oklch(0.63 0.12 165);
@@ -42,7 +42,8 @@ export const SPECTRE_TEMPLATE_CSS = String.raw`
 }
 
 /* --- Button/link base replacing shadcn Button (template.css styles .cta etc. on top) --- */
-.spectre-page .cta { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-family: inherit; font-weight: 500; cursor: pointer; border: 1px solid transparent; background: var(--primary); color: var(--primary-foreground); line-height: 1; transition: opacity .15s ease; text-decoration: none; white-space: nowrap; }
+.spectre-page .cta { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-family: inherit; font-weight: 500; cursor: pointer; border: 1px solid transparent; background: var(--foreground); color: var(--background); line-height: 1; transition: opacity .15s ease, transform .15s ease; text-decoration: none; white-space: nowrap; }
+.spectre-page .cta:hover { transform: translateY(-1px); }
 .spectre-page .cta:hover { opacity: .9; }
 .spectre-page .cta svg { width: 15px; height: 15px; }
 .spectre-page .cta-outline { background: transparent; border-color: var(--border); color: var(--foreground); }
@@ -94,7 +95,7 @@ export const SPECTRE_TEMPLATE_CSS = String.raw`
 .hero-intro { padding: 94px 0 62px; text-align: center; }
 .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 600; color: var(--muted-foreground); text-transform: uppercase; }
 .eyebrow svg { width: 14px; height: 14px; color: var(--primary); }
-.hero-intro h1 { font-size: 72px; letter-spacing: -0.02em; line-height: 1.08; font-weight: 500; margin: 20px 0 18px; }
+.hero-intro h1 { font-family: 'Archivo Black', 'Space Grotesk', sans-serif; font-size: clamp(42px, 8.2vw, 104px); letter-spacing: -0.015em; line-height: 0.98; font-weight: 400; text-transform: uppercase; margin: 22px 0 22px; }
 .hero-intro h1 span { color: var(--primary); }
 .hero-intro p { font-size: 16px; line-height: 1.7; color: var(--muted-foreground); max-width: 520px; margin: auto; }
 .hero-actions { display: flex; justify-content: center; gap: 10px; margin-top: 25px; }
@@ -247,7 +248,9 @@ export const SPECTRE_TEMPLATE_CSS = String.raw`
 .spectre-page .faq-trigger { height: auto; min-height: 66px; padding: 20px 0; display: flex; width: 100%; justify-content: space-between; white-space: normal; text-align: left; border-radius: 0; font-size: 13px; font-weight: 500; background: transparent; color: var(--foreground); }
 .faq-trigger svg { color: var(--muted-foreground); flex-shrink: 0; }
 .faq-answer { padding-bottom: 20px; font-size: 12px; line-height: 1.85; color: var(--muted-foreground); }
-.start-band { background: var(--primary); color: var(--primary-foreground); }
+.start-band { background: var(--spectre-dark); color: var(--primary-foreground); }
+.start-band .cta-outline { color: var(--primary-foreground); border-color: rgba(255,255,255,.28); }
+.start-band .cta-outline:hover { border-color: rgba(255,255,255,.55); }
 .start-inner { display: flex; align-items: center; justify-content: space-between; gap: 50px; padding-top: 62px; padding-bottom: 62px; }
 .start-inner h2 { font-size: 40px; font-weight: 500; line-height: 1.15; }
 .start-inner p { font-size: 13px; line-height: 1.7; opacity: 0.85; margin-top: 14px; max-width: 500px; }
