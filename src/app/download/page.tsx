@@ -1,11 +1,12 @@
 import Link from "next/link";
 import DownloadButtons from "./download-buttons";
+import InstallButton from "./install-button";
 
 export const metadata = {
-  title: "Download the SPECTRE app",
+  title: "Get the SPECTRE app",
   description:
-    "Download SPECTRE for Mac or Windows — your whole portfolio-intelligence workspace in its own "
-    + "window, on your dock or taskbar. Or add the lightweight web app.",
+    "Install SPECTRE from your browser in one click — no app store, no security warnings. Works on "
+    + "Mac, Windows, iPhone and Android. Native desktop installers also available.",
 };
 
 const CSS = `
@@ -48,6 +49,15 @@ const CSS = `
 .dl-webapp summary::-webkit-details-marker{display:none}
 .dl-webapp summary:hover{color:var(--text)}
 .dl-webapp-body{margin-top:18px}
+.dl-btn-outline{background:transparent;color:var(--text);border-color:var(--border);box-shadow:none}
+.dl-btn-outline:hover{border-color:var(--text);transform:translateY(-1px)}
+.dl-reassure{margin-top:14px;font-size:13.5px;line-height:1.6;color:var(--muted);max-width:440px;margin-left:auto;margin-right:auto}
+.dl-reassure b{color:var(--text);font-weight:600}
+.dl-native{margin-top:30px;font-size:13px;color:var(--muted)}
+.dl-native summary{cursor:pointer;color:var(--muted);list-style:none;font-size:13px;font-weight:500;transition:color .15s}
+.dl-native summary::-webkit-details-marker{display:none}
+.dl-native summary:hover{color:var(--text)}
+.dl-native-body{margin-top:22px}
 @media (max-width:520px){.dl-btn{width:100%}}
 `;
 
@@ -69,13 +79,27 @@ export default function DownloadPage() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/spectre-app-icon.png" alt="SPECTRE app icon" className="dl-icon" width={96} height={96} />
         <div className="dl-kicker">The SPECTRE app</div>
-        <h1 className="dl-title">Download <span>SPECTRE</span>.</h1>
+        <h1 className="dl-title">Get <span>SPECTRE</span>.</h1>
         <p className="dl-sub">
-          The desktop app for Mac and Windows — your whole portfolio-intelligence workspace in its
-          own window, on your dock or taskbar. Same account, same everything.
+          The easiest way: install straight from your browser in one click. Your whole
+          portfolio-intelligence workspace in its own window, on your dock or taskbar — same account,
+          same everything.
         </p>
 
-        <DownloadButtons />
+        <div className="dl-cta">
+          <InstallButton />
+          <p className="dl-reassure">
+            Installs from your browser — <b>no app store, no security warnings</b>. Works on macOS,
+            Windows, iPhone and Android.
+          </p>
+        </div>
+
+        <details className="dl-native">
+          <summary>Prefer a native desktop app? Download for Mac or Windows</summary>
+          <div className="dl-native-body">
+            <DownloadButtons nativeOnly />
+          </div>
+        </details>
 
         <div className="dl-note">
           <div className="dl-note-row"><Dot /><span><b>It runs like a real app.</b> Its own window, your dock/taskbar icon, full-screen — no browser tabs or address bar.</span></div>

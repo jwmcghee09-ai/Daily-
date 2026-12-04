@@ -37,7 +37,7 @@ function detectOS(): OS {
   return "other";
 }
 
-export default function DownloadButtons() {
+export default function DownloadButtons({ nativeOnly = false }: { nativeOnly?: boolean }) {
   const [os, setOs] = useState<OS | null>(null);
 
   useEffect(() => {
@@ -49,6 +49,15 @@ export default function DownloadButtons() {
   // Phones/tablets can't run a desktop installer — the installable web app
   // (Add to Home Screen) is the right thing for them.
   if (os === "mobile") {
+    if (nativeOnly) {
+      return (
+        <p className="dl-firstrun">
+          Native installers (.dmg / .exe) are for Mac and Windows. On a phone or tablet, use the web
+          app above — it adds to your home screen and opens full-screen, no app store needed.
+          Desktop installers are on <a href={RELEASES} target="_blank" rel="noreferrer">the releases page</a>.
+        </p>
+      );
+    }
     return (
       <div className="dl-cta">
         <InstallButton />
@@ -66,7 +75,7 @@ export default function DownloadButtons() {
 
   return (
     <div className="dl-cta">
-      <a className="dl-btn" href={primaryHref}>
+      <a className={nativeOnly ? "dl-btn dl-btn-outline" : "dl-btn"} href={primaryHref}>
         <DownloadIcon />
         <span>{primaryLabel}</span>
       </a>
@@ -96,13 +105,16 @@ export default function DownloadButtons() {
         )}
       </p>
 
-      {/* Lightweight alternative: install as a web app, no download. */}
-      <details className="dl-webapp">
-        <summary>Prefer no download? Add the web app instead</summary>
-        <div className="dl-webapp-body">
-          <InstallButton />
-        </div>
-      </details>
+      {/* Lightweight alternative: install as a web app, no download. Hidden when
+          the web app is already the primary option on the page (nativeOnly). */}
+      {!nativeOnly && (
+        <details className="dl-webapp">
+          <summary>Prefer no download? Add the web app instead</summary>
+          <div className="dl-webapp-body">
+            <InstallButton />
+          </div>
+        </details>
+      )}
     </div>
   );
 }
