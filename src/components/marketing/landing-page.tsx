@@ -44,7 +44,7 @@ function heroPath(d: number[], w: number, h: number) {
   return d.map((v, i) => `${i ? "L" : "M"}${(i / (d.length - 1)) * w},${h - ((v - min) / (max - min)) * h}`).join(" ");
 }
 function HeroCharts() {
-  const alloc: [string, number, string][] = [["ASX shares", 38, "var(--primary)"], ["Global ETFs", 27, "var(--spectre-teal, var(--chart-2))"], ["Super", 22, "var(--chart-3)"], ["Crypto & bullion", 13, "var(--chart-4)"]];
+  const alloc: [string, number, string][] = [["ASX shares", 38, "var(--foreground)"], ["Global ETFs", 27, "#3b3e46"], ["Super", 22, "#8a8f98"], ["Crypto & bullion", 13, "#cdd0d6"]];
   let acc = 0;
   const stops = alloc.map(([, v, c]) => { const a = acc; acc += v; return `${c} ${a}% ${acc}%`; }).join(", ");
   return (
@@ -52,12 +52,12 @@ function HeroCharts() {
       <div className="hcard hcard-wide">
         <div className="hcard-head"><span>Portfolio vs ASX 200</span><strong className="up">+12.3%</strong></div>
         <svg viewBox="0 0 400 120" preserveAspectRatio="none" className="hline">
-          <defs><linearGradient id="hg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="var(--primary)" stopOpacity=".35" /><stop offset="1" stopColor="var(--primary)" stopOpacity="0" /></linearGradient></defs>
+          <defs><linearGradient id="hg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="var(--foreground)" stopOpacity=".16" /><stop offset="1" stopColor="var(--foreground)" stopOpacity="0" /></linearGradient></defs>
           <path d={`${heroPath(PERF, 400, 120)} L400,120 L0,120 Z`} fill="url(#hg)" />
           <path d={heroPath(BENCH, 400, 120)} fill="none" stroke="var(--muted-foreground)" strokeWidth="1.5" strokeDasharray="4 4" />
-          <path d={heroPath(PERF, 400, 120)} fill="none" stroke="var(--primary)" strokeWidth="2.5" />
+          <path d={heroPath(PERF, 400, 120)} fill="none" stroke="var(--foreground)" strokeWidth="2.5" />
         </svg>
-        <div className="hcard-legend"><span><i style={{ background: "var(--primary)" }} />Your book</span><span><i style={{ background: "var(--muted-foreground)" }} />ASX 200</span><span>Sample data</span></div>
+        <div className="hcard-legend"><span><i style={{ background: "var(--foreground)" }} />Your book</span><span><i style={{ background: "var(--muted-foreground)" }} />ASX 200</span><span>Sample data</span></div>
       </div>
       <div className="hcard">
         <div className="hcard-head"><span>Allocation</span><strong>4 sources</strong></div>
@@ -69,6 +69,37 @@ function HeroCharts() {
         <table className="risk-summary-table"><thead><tr><th>Signal</th><th>Value</th></tr></thead><tbody>{[["1-day VaR (95%)", "−1.3%", "Value at Risk — the most your portfolio would likely lose in a single day, 95% of the time."], ["Beta vs ASX 200", "1.18", "How much your portfolio moves with the ASX 200. Above 1 means it swings more than the market."], ["Max drawdown", "−12.1%", "The largest peak-to-trough fall over the period — your worst stretch so far."], ["Top-10 concentration", "57%", "How much of the portfolio sits in its ten biggest positions. Higher means less diversified."]].map(([n, v, tip]) => <tr key={n}><th scope="row"><Tip tip={tip}>{n}</Tip></th><td>{v}</td></tr>)}</tbody></table>
       </div>
     </div>
+  );
+}
+
+function ShowcaseBand() {
+  return (
+    <section className="showcase-band">
+      <div className="spectre-container">
+        <div className="showcase-top"><span>SPECTRE / Portfolio intelligence</span><span>Australia · 2026</span></div>
+        <div className="showcase-main">
+          <div className="showcase-left">
+            <div className="showcase-wordmark">SPECTRE<span className="brand-dot">.</span></div>
+            <svg viewBox="0 0 640 150" preserveAspectRatio="none" className="showcase-chart" role="img" aria-label="Portfolio versus ASX 200">
+              <path d={heroPath(BENCH, 640, 150)} fill="none" stroke="rgba(255,255,255,.28)" strokeWidth="1.5" strokeDasharray="5 5" />
+              <path d={heroPath(PERF, 640, 150)} fill="none" stroke="#ffffff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </div>
+          <div className="showcase-card">
+            <div className="sc-head"><span className="sc-live"><i />Portfolio connected</span><span>Sample data</span></div>
+            <div className="sc-value">$314,320</div>
+            <div className="sc-delta"><strong>+12.3%</strong> vs ASX 200 +6.0%</div>
+            <svg viewBox="0 0 300 90" preserveAspectRatio="none" className="sc-mini" aria-hidden="true">
+              <path d={`${heroPath(PERF, 300, 90)} L300,90 L0,90 Z`} fill="rgba(18,19,24,.06)" />
+              <path d={heroPath(BENCH, 300, 90)} fill="none" stroke="var(--muted-foreground)" strokeWidth="1.3" strokeDasharray="4 4" />
+              <path d={heroPath(PERF, 300, 90)} fill="none" stroke="var(--foreground)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            <div className="sc-foot"><span><Lock />Read-only AI access</span><span>10 tools</span></div>
+          </div>
+        </div>
+        <div className="showcase-tabs"><span>Real holdings</span><span>Fund look-through</span><span>Quant risk</span><span>Read-only AI</span></div>
+      </div>
+    </section>
   );
 }
 
@@ -166,7 +197,7 @@ function PhotoStory() {
           <div className="sector-bars">{sectors.map(([n, a, b]) => (
             <div key={n} className="sb-row"><span>{n}</span><div className="sb-track"><i className="you" style={{ width: `${a * 2.6}%` }} /><i className="idx" style={{ width: `${b * 2.6}%` }} /></div><b>{a}%</b></div>
           ))}</div>
-          <div className="hcard-legend"><span><i style={{ background: "var(--primary)" }} />Your book</span><span><i style={{ background: "var(--muted-foreground)" }} />ASX 200</span><span>Sample data</span></div>
+          <div className="hcard-legend"><span><i style={{ background: "var(--foreground)" }} />Your book</span><span><i style={{ background: "var(--muted-foreground)" }} />ASX 200</span><span>Sample data</span></div>
         </div>
         <div className="hcard">
           <div className="hcard-head"><span>Monthly returns</span><strong className="up">+16.1% YTD</strong></div>
@@ -542,9 +573,10 @@ export default function LandingPage({
               <Link href="/download" className="cta cta-outline"><Download />Get the app</Link>
             </div>
             <p className="hero-note"><Check />Built for Australian investors · No card required · Cancel anytime</p>
-            <HeroCharts />
           </header>
         </div>
+        <ShowcaseBand />
+        <div className="spectre-container"><HeroCharts /></div>
         <section id="funds" className="section-pad spectre-container">
           <Heading eyebrow="Fund look-through" title="Your funds. The companies underneath." text="Reveal overlapping companies across ETFs, managed funds and super. Match dated issuer holdings or SEC N-PORT to the exact fund; use manager 13F only where independently verified as applicable." />
           <div className="fund-source-strip"><span><Database /><Tip tip="A monthly portfolio filing US funds submit to the SEC — the full list of exactly what the fund holds." align="left">SEC N-PORT</Tip></span><span><FileSpreadsheet /><Tip tip="A quarterly filing of a manager's US-listed holdings. It covers only reportable US securities, so it's a partial view of the fund." align="left">Manager 13F · partial</Tip></span><span><Search />Official fund research</span><Link href={REGISTER} className="cta cta-outline btn-sm">Look through my funds <ArrowRight /></Link></div>
