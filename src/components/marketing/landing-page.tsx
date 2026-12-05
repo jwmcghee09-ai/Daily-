@@ -17,7 +17,8 @@
  * Lovable layout, which is already responsive).
  */
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { ClaudeMark, ChatGPTMark, CursorMark, OllamaMark, LMStudioMark, ZedMark } from "./client-logos";
 import Link from "next/link";
 import {
   ArrowRight, ArrowDown, BarChart3, Brain, Check, ChevronDown, Database, Download, Eye, FileSpreadsheet,
@@ -32,7 +33,7 @@ const SIGNIN = "/signin";
 const DEMO = "/dashboard?demo=1";
 const RESEARCH = "/research";
 
-const DASH_PREVIEW = "/spectre-dashboard-preview.jpg";
+const DASH_PREVIEW = "/spectre-dashboard-shot.jpg";
 const PHOTO_INVESTOR = "/spectre-photo-investor.jpg";
 const PHOTO_SYDNEY = "/spectre-photo-sydney.jpg";
 const PHOTO_CHART = "/spectre-photo-chart.jpg";
@@ -465,8 +466,51 @@ function Scanner() {
   );
 }
 
-function Heading({ eyebrow, title, text, id }: { eyebrow: string; title: string; text?: string; id?: string }) {
-  return <div className="section-heading" id={id}><div><span className="eyebrow">{eyebrow}</span><h2>{title}</h2></div>{text && <p>{text}</p>}</div>;
+function Heading({ eyebrow, title, text, id, icon }: { eyebrow: string; title: string; text?: string; id?: string; icon?: ReactNode }) {
+  return <div className="section-heading" id={id}><div><span className="eyebrow">{icon}{eyebrow}</span><h2>{title}</h2></div>{text && <p>{text}</p>}</div>;
+}
+
+// Counts up from 0 to the target when it first scrolls into view.
+function CountUp({ to, suffix = "", prefix = "", decimals = 0, duration = 1300 }: { to: number; suffix?: string; prefix?: string; decimals?: number; duration?: number }) {
+  const [val, setVal] = useState(0);
+  const ref = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setVal(to); return; }
+    let done = false;
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting || done) continue;
+        done = true;
+        const start = performance.now();
+        const tick = (now: number) => {
+          const t = Math.min(1, (now - start) / duration);
+          setVal(to * (1 - Math.pow(1 - t, 3)));
+          if (t < 1) requestAnimationFrame(tick); else setVal(to);
+        };
+        requestAnimationFrame(tick);
+        io.disconnect();
+      }
+    }, { threshold: 0.4 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [to, duration]);
+  return <span ref={ref}>{prefix}{val.toFixed(decimals)}{suffix}</span>;
+}
+
+// "Works with" strip of the MCP clients, using the real monochrome brand marks.
+function ClientStrip() {
+  const clients: [string, ReactNode][] = [
+    ["Claude", <ClaudeMark key="c" />], ["ChatGPT", <ChatGPTMark key="g" />], ["Cursor", <CursorMark key="cu" />],
+    ["Ollama", <OllamaMark key="o" />], ["LM Studio", <LMStudioMark key="l" />], ["Zed", <ZedMark key="z" />],
+  ];
+  return (
+    <div className="client-strip">
+      <span className="cs-label">Works with</span>
+      <div className="cs-logos">{clients.map(([name, mark]) => <span key={name} className="cs-logo" title={name}>{mark}<i>{name}</i></span>)}</div>
+    </div>
+  );
 }
 
 // Inline glossary tooltip: a dashed term that explains itself on hover/focus.
@@ -573,12 +617,13 @@ export default function LandingPage({
               <Link href="/download" className="cta cta-outline cta-lg"><Download />Get the app</Link>
             </div>
             <p className="hero-note"><Check />Built for Australian investors · No card required · Cancel anytime</p>
+            <ClientStrip />
           </header>
         </div>
         <ShowcaseBand />
         <div className="spectre-container"><HeroCharts /></div>
         <section id="funds" className="section-pad spectre-container">
-          <Heading eyebrow="Fund look-through" title="Your funds. The companies underneath." text="See the real companies inside your ETFs, managed funds and super — matched to official filings, never guessed." />
+          <Heading icon={<Layers />} eyebrow="Fund look-through" title="Your funds. The companies underneath." text="See the real companies inside your ETFs, managed funds and super — matched to official filings, never guessed." />
           <div className="fund-source-strip"><span><Database /><Tip tip="A monthly portfolio filing US funds submit to the SEC — the full list of exactly what the fund holds." align="left">SEC N-PORT</Tip></span><span><FileSpreadsheet /><Tip tip="A quarterly filing of a manager's US-listed holdings. It covers only reportable US securities, so it's a partial view of the fund." align="left">Manager 13F · partial</Tip></span><span><Search />Official fund research</span><Link href={REGISTER} className="cta cta-outline btn-sm">Look through my funds <ArrowRight /></Link></div>
           <p className="flow-caption">Illustrative breakdowns below — not fetched SEC filings.</p>
           <div className="product-grid">
@@ -634,16 +679,16 @@ export default function LandingPage({
         <div className="spectre-container">
           <div id="workspace-demo"><Workspace /></div>
           <div className="metrics-strip">
-            <div><strong>9</strong><span>Import sources</span></div>
-            <div><strong>12+</strong><span>Risk signals</span></div>
-            <div><strong>500</strong><span><Tip tip="A simulation that runs your portfolio through 500 random future paths to show the range of outcomes, not just one guess.">Monte Carlo</Tip> paths</span></div>
-            <div><strong>3</strong><span>Quant · AI · Research</span></div>
+            <div><strong><CountUp to={9} /></strong><span>Import sources</span></div>
+            <div><strong><CountUp to={12} suffix="+" /></strong><span>Risk signals</span></div>
+            <div><strong><CountUp to={500} /></strong><span><Tip tip="A simulation that runs your portfolio through 500 random future paths to show the range of outcomes, not just one guess.">Monte Carlo</Tip> paths</span></div>
+            <div><strong><CountUp to={3} /></strong><span>Quant · AI · Research</span></div>
           </div>
         </div>
 
         <PhotoStory />
         <section className="section-pad spectre-container">
-          <Heading eyebrow="Why connect it" title="Three things your AI can&rsquo;t do without SPECTRE." />
+          <Heading icon={<Sparkles />} eyebrow="Why connect it" title="Three things your AI can&rsquo;t do without SPECTRE." />
           <div className="why-grid">
             {[[Eye, "Sees inside your funds", "It reads each ETF and super fund's filings down to the companies you really own — not just the ticker."],
               [Target, "Knows your true concentration", "Overlap across funds and super surfaces, so it sees 5.3% CBA, not the 5.0% your holdings table shows."],
@@ -692,7 +737,7 @@ export default function LandingPage({
         </section>
 
         <section id="connect" className="section-pad spectre-container">
-          <Heading eyebrow="The connector" title="Make the AI you already use your financial analyst." text="SPECTRE speaks the Model Context Protocol, so Claude, ChatGPT or a model on your own machine plugs straight into your portfolio." />
+          <Heading icon={<Plug />} eyebrow="The connector" title="Make the AI you already use your financial analyst." text="SPECTRE speaks the Model Context Protocol, so Claude, ChatGPT or a model on your own machine plugs straight into your portfolio." />
           <div className="connect-grid">
             <div className="connector-diagram">
               <p className="research-label">The AI you already use</p>
@@ -715,7 +760,7 @@ export default function LandingPage({
 
         <section className="workflow-band section-pad">
           <div className="spectre-container">
-            <Heading eyebrow="Research terminal" title="The market data behind every answer." text="The same feeds the AI reads: ASX equities, macro, earnings, crypto, commodities, treasury curves, and positioning data." />
+            <Heading icon={<Newspaper />} eyebrow="Research terminal" title="The market data behind every answer." text="The same feeds the AI reads: ASX equities, macro, earnings, crypto, commodities, treasury curves, and positioning data." />
             <Link href={RESEARCH} className="cta cta-outline mb-6">Open research terminal <ArrowRight /></Link>
             <div className="research-grid">
               <div className="product-item"><h4>Macro snapshot</h4>
@@ -730,7 +775,7 @@ export default function LandingPage({
         </section>
 
         <section className="section-pad spectre-container">
-          <Heading eyebrow="How it works" title="From CSV to clear answers in three steps." />
+          <Heading icon={<FileSpreadsheet />} eyebrow="How it works" title="From CSV to clear answers in three steps." />
           <div className="steps-row">
             <div className="product-item"><span className="eyebrow">Step 01</span><h3>Import portfolio</h3><p>Drop CSV or XLSX files — super, ASX, crypto, funds, bullion.</p>
               <ul className="file-list"><li><FileSpreadsheet />commsec_export.csv <Check /></li><li><FileSpreadsheet />spaceship_super.csv <Check /></li><li><FileSpreadsheet />coinspot_wallet.xlsx <Check /></li></ul></div>
@@ -742,7 +787,7 @@ export default function LandingPage({
         </section>
 
         <section className="connect-band section-pad spectre-container">
-          <Heading eyebrow="Privacy & security" title="Your portfolio is yours alone." text="Your holdings power your private workspace and your AI's answers — nothing else. We never sell your data, every connection to your accounts is read-only, and you can erase everything in one click." />
+          <Heading icon={<Lock />} eyebrow="Privacy & security" title="Your portfolio is yours alone." text="Your holdings power your private workspace and your AI's answers — nothing else. We never sell your data, every connection to your accounts is read-only, and you can erase everything in one click." />
           <div className="note-grid four">
             {[[Lock, "Two-factor sign-in", "Protect your account with an authenticator app (TOTP) and one-time recovery codes, on top of scrypt-hashed passwords and secure, http-only session cookies."], [Eye, "Read-only by design", "SPECTRE connects to your broker, super and exchanges read-only. It can analyse your positions — it can never move money or place a trade."], [Database, "We never sell your data", "Your holdings build your workspace and your AI's answers, and nothing more. Product analytics never carry portfolio data."], [ShieldCheck, "Encrypted & deletable", "HTTPS with CSP, HSTS and anti-framing headers, encrypted backups, and one-click deletion of holdings, snapshots and alerts."]].map(([I, t, d]) => {
               const Icon = I as typeof Lock;
@@ -752,7 +797,7 @@ export default function LandingPage({
         </section>
 
         <section className="section-pad spectre-container">
-          <Heading eyebrow="Why SPECTRE?" title="So why not just a spreadsheet and a chatbot?" />
+          <Heading icon={<Target />} eyebrow="Why SPECTRE?" title="So why not just a spreadsheet and a chatbot?" />
           <div className="compare">
             <div><h4>Other approaches</h4>
               {["Generic chat tools with no view of your actual holdings", "Manual spreadsheets for super, crypto, bullion and broker accounts", "No Monte Carlo, tail-risk, alerts or memory between decisions"].map((t) => <p key={t}><X className="negative" />{t}</p>)}</div>

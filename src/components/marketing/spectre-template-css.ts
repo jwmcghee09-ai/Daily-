@@ -555,4 +555,14 @@ export const SPECTRE_TEMPLATE_CSS = String.raw`
   .showcase-chart { margin-top: 0; }
   .showcase-tabs { gap: 16px 24px; margin-top: 30px; }
 }
+
+/* "Works with" client-logo strip under the hero. */
+.client-strip { display: flex; align-items: center; justify-content: center; gap: 14px 26px; flex-wrap: wrap; margin-top: 46px; padding-top: 34px; border-top: 1px solid var(--border); }
+.cs-label { font-size: 11px; letter-spacing: .13em; text-transform: uppercase; color: var(--muted-foreground); }
+.cs-logos { display: flex; align-items: center; gap: 26px; flex-wrap: wrap; justify-content: center; }
+.cs-logo { display: inline-flex; align-items: center; gap: 8px; color: var(--foreground); opacity: .5; transition: opacity .2s ease; }
+.cs-logo:hover { opacity: 1; }
+.cs-logo svg { width: 20px; height: 20px; }
+.cs-logo i { font-style: normal; font-family: 'Space Grotesk', sans-serif; font-size: 15px; font-weight: 600; }
+@media (max-width: 640px) { .cs-logo i { display: none; } .cs-logos { gap: 20px; } .client-strip { margin-top: 34px; padding-top: 26px; } }
 `;
