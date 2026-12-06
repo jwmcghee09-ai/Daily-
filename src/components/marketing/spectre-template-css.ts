@@ -205,6 +205,8 @@ export const SPECTRE_TEMPLATE_CSS = String.raw`
 .workflow-band { border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); background: var(--muted); }
 .workflow-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 80px; align-items: center; }
 .section-copy p { font-size: 14px; color: var(--muted-foreground); line-height: 1.8; margin-top: 20px; }
+.section-copy p a { color: var(--primary); text-decoration: none; border-bottom: 1px solid color-mix(in oklab, var(--primary) 40%, transparent); }
+.section-copy p a:hover { border-bottom-color: var(--primary); }
 .workflow-steps { display: grid; gap: 0; }
 .workflow-step { padding: 24px 0; border-bottom: 1px solid var(--border); display: grid; grid-template-columns: 36px 1fr; gap: 15px; }
 .workflow-step:last-child { border-bottom: 0; }
@@ -255,9 +257,11 @@ export const SPECTRE_TEMPLATE_CSS = String.raw`
 .trust-row svg { width: 15px; color: var(--spectre-teal); }
 .faq-grid { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 80px; }
 .faq-item { border-bottom: 1px solid var(--border); }
-.spectre-page .faq-trigger { height: auto; min-height: 66px; padding: 20px 0; display: flex; width: 100%; justify-content: space-between; white-space: normal; text-align: left; border-radius: 0; font-size: 13px; font-weight: 500; background: transparent; color: var(--foreground); }
-.faq-trigger svg { color: var(--muted-foreground); flex-shrink: 0; }
-.faq-answer { padding-bottom: 20px; font-size: 12px; line-height: 1.85; color: var(--muted-foreground); }
+.spectre-page .faq-trigger { height: auto; min-height: 60px; padding: 22px 2px 22px 0; display: flex; align-items: center; width: 100%; gap: 20px; justify-content: space-between; white-space: normal; text-align: left; border: 0; border-radius: 0; box-shadow: none; -webkit-appearance: none; appearance: none; font-size: 15px; font-weight: 500; background: transparent; color: var(--foreground); cursor: pointer; transition: color .15s ease; }
+.spectre-page .faq-trigger:hover { color: var(--primary); }
+.faq-trigger svg { color: var(--muted-foreground); flex-shrink: 0; width: 18px; height: 18px; transition: transform .2s ease; }
+.spectre-page .faq-trigger:hover svg { color: var(--primary); }
+.faq-answer { padding: 0 2px 24px 0; font-size: 13.5px; line-height: 1.75; color: var(--muted-foreground); max-width: 620px; }
 .start-band { background: var(--spectre-dark); color: var(--primary-foreground); }
 .start-band .cta-outline { color: var(--primary-foreground); border-color: rgba(255,255,255,.28); }
 .start-band .cta-outline:hover { border-color: rgba(255,255,255,.55); }

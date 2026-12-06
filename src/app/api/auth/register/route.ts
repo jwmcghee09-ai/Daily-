@@ -111,8 +111,10 @@ export async function POST(request: Request) {
     }
     linkPreSignupBillingToUser(user.id, user.email);
 
-    // Send verification email in the background — don't block signup
-    if (isEmailDeliveryConfigured()) {
+    // Send verification email in the background — don't block signup.
+    // Only claim "check your email" when an email was actually sent.
+    const emailConfigured = isEmailDeliveryConfigured();
+    if (emailConfigured) {
       const verificationToken = generateEmailVerificationToken();
       const verificationTokenHash = hashEmailVerificationToken(verificationToken);
       const expiresAt = new Date(Date.now() + EMAIL_VERIFICATION_TTL_MS).toISOString();
@@ -141,7 +143,7 @@ export async function POST(request: Request) {
 
     const response = NextResponse.json({
       authenticated: true,
-      verificationRequired: true,
+      verificationRequired: emailConfigured,
       user: {
         id: user.id,
         email: user.email,
