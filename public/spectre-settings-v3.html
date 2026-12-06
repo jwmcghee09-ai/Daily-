@@ -330,32 +330,34 @@ nav{position:fixed;top:0;left:0;right:0;z-index:900;height:60px;background:rgba(
 <div id="upgrade-plan-modal" class="modal-overlay" role="dialog" aria-modal="true" style="display:none">
   <div class="modal-box" style="max-width:500px">
     <div class="modal-title">Choose a Plan</div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin:.9rem 0 1rem">
-      <div style="position:relative;overflow:hidden;background:rgba(255, 255, 255, .04);border:1px solid rgba(80, 38, 176, .16);border-radius:14px;padding:1.1rem 1.2rem">
-        <div style="position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,#ee2d1b,#f52e14 60%,#f52e14)"></div>
-        <div style="font-family:var(--mono);font-size:.54rem;letter-spacing:.18em;text-transform:uppercase;color:#ee2d1b;margin-bottom:.4rem">Plus</div>
-        <div style="font-size:1.7rem;font-weight:700;color:#4110c6;line-height:1">$2.99</div>
-        <div style="font-family:var(--mono);font-size:.6rem;color:#5f587f;margin-bottom:.9rem">per month</div>
+    <p class="settings-note" style="margin:-.1rem 0 1rem">Start free. Upgrade to Pro for the full AI analyst, research terminal and advanced quant console.</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin:.2rem 0 1rem">
+      <div style="position:relative;overflow:hidden;background:rgba(255,255,255,.03);border:1px solid var(--border2);border-radius:14px;padding:1.1rem 1.2rem">
+        <div style="font-family:var(--mono);font-size:.54rem;letter-spacing:.18em;text-transform:uppercase;color:#9a9aa5;margin-bottom:.4rem">Free</div>
+        <div style="font-size:1.7rem;font-weight:700;color:var(--text);line-height:1">$0</div>
+        <div style="font-family:var(--mono);font-size:.6rem;color:#9a9aa5;margin-bottom:.9rem">forever</div>
         <ul style="list-style:none;display:flex;flex-direction:column;gap:.35rem;margin-bottom:1rem">
-          <li style="font-size:.76rem;color:#563c9a">Research terminal</li>
-          <li style="font-size:.76rem;color:#563c9a">20 AI queries / month</li>
-          <li style="font-size:.76rem;color:#563c9a">Price dip alerts</li>
-          <li style="font-size:.76rem;color:#563c9a">Full risk analytics</li>
+          <li style="font-size:.76rem;color:var(--text)">Import every account</li>
+          <li style="font-size:.76rem;color:var(--text)">Fund look-through</li>
+          <li style="font-size:.76rem;color:var(--text)">Core risk dashboard</li>
+          <li style="font-size:.76rem;color:var(--text)">Research &amp; demo preview</li>
         </ul>
-        <button id="upgrade-plus-btn" class="btn-primary" style="width:100%;font-size:.6rem;padding:.65rem .9rem">Get Plus — $2.99/mo</button>
+        <button id="upgrade-free-btn" class="btn-ghost" style="width:100%;font-size:.6rem;padding:.65rem .9rem">Stay on Free</button>
       </div>
-      <div style="position:relative;overflow:hidden;background:rgba(255, 255, 255, .04);border:1px solid rgba(80, 38, 176, .16);border-radius:14px;padding:1.1rem 1.2rem">
-        <div style="position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,#ee2d1b,#f52e14 60%,#f52e14)"></div>
+      <div style="position:relative;overflow:hidden;background:rgba(238,45,27,.06);border:1.5px solid rgba(238,45,27,.5);border-radius:14px;padding:1.1rem 1.2rem">
+        <div style="position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,#ee2d1b,#f55314)"></div>
+        <div style="position:absolute;top:.85rem;right:.95rem;font-family:var(--mono);font-size:.46rem;letter-spacing:.14em;text-transform:uppercase;color:#ee2d1b">Recommended</div>
         <div style="font-family:var(--mono);font-size:.54rem;letter-spacing:.18em;text-transform:uppercase;color:#ee2d1b;margin-bottom:.4rem">Pro</div>
-        <div style="font-size:1.7rem;font-weight:700;color:#4110c6;line-height:1">$9.99</div>
-        <div style="font-family:var(--mono);font-size:.6rem;color:#5f587f;margin-bottom:.9rem">per month</div>
+        <div style="font-size:1.7rem;font-weight:700;color:var(--text);line-height:1">$6.99</div>
+        <div style="font-family:var(--mono);font-size:.6rem;color:#9a9aa5;margin-bottom:.9rem">per month</div>
         <ul style="list-style:none;display:flex;flex-direction:column;gap:.35rem;margin-bottom:1rem">
-          <li style="font-size:.76rem;color:#563c9a">Research terminal</li>
-          <li style="font-size:.76rem;color:#563c9a">Unlimited AI queries</li>
-          <li style="font-size:.76rem;color:#563c9a">Advanced quant console</li>
-          <li style="font-size:.76rem;color:#563c9a">Priority support</li>
+          <li style="font-size:.76rem;color:var(--text)">Everything in Free</li>
+          <li style="font-size:.76rem;color:var(--text)">Unlimited AI analyst</li>
+          <li style="font-size:.76rem;color:var(--text)">Research terminal</li>
+          <li style="font-size:.76rem;color:var(--text)">Advanced quant console</li>
+          <li style="font-size:.76rem;color:var(--text)">Dip alerts &amp; priority support</li>
         </ul>
-        <button id="upgrade-pro-btn" class="btn-primary" style="width:100%;font-size:.6rem;padding:.65rem .9rem">Get Pro — $9.99/mo</button>
+        <button id="upgrade-pro-btn" class="btn-primary" style="width:100%;font-size:.6rem;padding:.65rem .9rem">Get Pro — $6.99/mo</button>
       </div>
     </div>
     <p id="upgrade-checkout-error" style="display:none;color:#f52114;font-family:var(--mono);font-size:.58rem;margin-bottom:.75rem"></p>
@@ -557,7 +559,7 @@ nav{position:fixed;top:0;left:0;right:0;z-index:900;height:60px;background:rgba(
     setText("nav-user-email", payload.user.email || "—");
     setText("settings-account-name", payload.user.displayName || payload.user.email || "—");
     setText("settings-account-email", payload.user.email || "—");
-    const planLabel = payload.user.proEnabled ? "Pro Active" : payload.user.planTier === "plus" ? "Plus" : "Starter";
+    const planLabel = payload.user.proEnabled ? "Pro Active" : "Free";
     setText("settings-account-plan", planLabel);
     const membershipStatus = payload.user.subscriptionStatus
       ? String(payload.user.subscriptionStatus).toUpperCase()
@@ -573,7 +575,7 @@ nav{position:fixed;top:0;left:0;right:0;z-index:900;height:60px;background:rgba(
         billingButton.textContent = "Manage / Change Plan";
         billingButton.disabled = false;
       } else {
-        billingButton.textContent = "Upgrade to Plus or Pro";
+        billingButton.textContent = "Upgrade to Pro";
         billingButton.disabled = false;
         billingButton.dataset.upgradeMode = "1";
       }
@@ -821,7 +823,7 @@ nav{position:fixed;top:0;left:0;right:0;z-index:900;height:60px;background:rgba(
       if (e.target === this) closeCancelModal();
     });
     document.getElementById("upgrade-dismiss-btn")?.addEventListener("click", closeUpgradeModal);
-    document.getElementById("upgrade-plus-btn")?.addEventListener("click", function() { startCheckout("plus", this); });
+    document.getElementById("upgrade-free-btn")?.addEventListener("click", closeUpgradeModal);
     document.getElementById("upgrade-pro-btn")?.addEventListener("click", function() { startCheckout("pro", this); });
     document.getElementById("upgrade-plan-modal")?.addEventListener("click", function(e) {
       if (e.target === this) closeUpgradeModal();
