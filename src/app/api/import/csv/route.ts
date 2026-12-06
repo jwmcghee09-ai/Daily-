@@ -110,8 +110,10 @@ Return ONLY a JSON object of the form {"holdings": [ ... ]}. Each holding is an 
 - "units": quantity / shares / units / coins held, as a number.
 - "price": current price per unit, as a number.
 - "value": current market value of the position, as a number.
+- "avgcost": the AVERAGE PURCHASE price PER UNIT — what you paid, on average — as a number, ONLY if the screenshot plainly shows an average cost / average buy price / "avg price paid". This is NOT today's price.
+- "costbase": the TOTAL amount paid / book cost for the whole position, as a number, ONLY if the screenshot plainly shows a cost base, book cost or amount invested.
 - "account": the account, platform, or wallet name if shown.
-Numbers must be plain — no currency symbols, thousands separators, or % signs. Do NOT report cost base, purchase price, profit/loss or returns even if the screenshot shows them — only current holdings. Skip totals, subtotals, cash lines, and summary rows. If the image shows no holdings, return {"holdings": []}.`;
+Numbers must be plain — no currency symbols, thousands separators, or % signs. "price" is today's CURRENT price; "avgcost" and "costbase" are ONLY what was actually paid, and ONLY when the screenshot clearly shows it. NEVER derive a cost from the current price, the market value, or a profit/return figure — if the purchase price isn't clearly shown, set "avgcost" and "costbase" to null. Never report profit, loss or return figures. Skip totals, subtotals, cash lines, and summary rows. If the image shows no holdings, return {"holdings": []}.`;
 
 /**
  * Read holdings out of a portfolio screenshot with a vision model, returning
@@ -173,13 +175,14 @@ async function extractHoldingRowsFromImage(
   } catch {
     return { rows: [], error: "Couldn't make sense of the screenshot. Try a clearer, closer image." };
   }
-  // A screenshot shows current holdings, not what you paid. Drop any cost /
-  // purchase / profit field so performance is never fabricated from a guessed
-  // cost base — the cost base defaults to the current value (zero P/L) instead.
+  // Keep a genuine, clearly-labelled cost (avgcost / costbase / purchase) so real
+  // P/L can show — parseRowsToHoldings only trusts a positive cost and otherwise
+  // defaults the cost base to the current value. Still strip any profit / gain /
+  // loss / return field so a derived figure can never be mistaken for a cost base.
   const rows = coerceJsonRows(parsed).map((row) => {
     const clean: CsvRow = {};
     for (const [key, cell] of Object.entries(row)) {
-      if (/cost|purchase|avg|average|book|profit|gain|loss|pnl|p[/.]l|return/i.test(key)) continue;
+      if (/profit|gain|loss|pnl|p[/.]l|return/i.test(key)) continue;
       clean[key] = cell;
     }
     return clean;
@@ -198,9 +201,11 @@ Return ONLY a JSON object of the form {"holdings": [ ... ]}. Each holding has th
 - "units": quantity / shares / units / coins held, as a number.
 - "price": price per unit, as a number, only if they state one.
 - "value": total current dollar value of the position, as a number, only if they state one.
+- "avgcost": the average price per unit they PAID, as a number, only if they say what they paid per unit.
+- "costbase": the TOTAL amount they PAID for the position, as a number, only if they state a total cost or amount invested.
 - "account": the platform, super fund, wallet or account if mentioned.
 
-Numbers must be plain — no currency symbols, thousands separators or % signs. Do NOT infer or report cost base, purchase price, profit/loss or returns even if mentioned — only the current holding.
+Numbers must be plain — no currency symbols, thousands separators or % signs. "price" is the current price; "avgcost" and "costbase" are ONLY what they actually paid, and ONLY when they say so. Never infer a cost from the current price or a return, and never report profit/loss or returns.
 For a cash-like balance (savings, or a super balance in dollars), set units to 1 and value to the dollar amount.
 Only return {"holdings": []} if the message truly describes no investment at all.`;
 
@@ -260,12 +265,13 @@ async function extractHoldingRowsFromText(
   } catch {
     return { rows: [], error: "Couldn't make sense of that. Try naming each holding and how many units — e.g. \"10 Apple shares, 0.5 Bitcoin\"." };
   }
-  // Same guard as the screenshot path: never accept a cost/purchase/P&L field,
-  // so performance is never fabricated from a described (or guessed) cost base.
+  // Same as the screenshot path: keep a clearly-stated cost so real P/L can show,
+  // but strip any profit / gain / loss / return field so a derived figure can
+  // never be mistaken for a cost base.
   const rows = coerceJsonRows(parsed).map((row) => {
     const clean: CsvRow = {};
     for (const [key, cell] of Object.entries(row)) {
-      if (/cost|purchase|avg|average|book|profit|gain|loss|pnl|p[/.]l|return/i.test(key)) continue;
+      if (/profit|gain|loss|pnl|p[/.]l|return/i.test(key)) continue;
       clean[key] = cell;
     }
     return clean;
