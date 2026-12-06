@@ -56,6 +56,19 @@ services:
         sync: false
       - key: PRO_ACCESS_EMAILS
         sync: false
+      # Outbound email (account-verification + password-reset). Set these in the
+      # Render dashboard to turn sending on; without them those emails are
+      # silently skipped. POSTMARK_SERVER_TOKEN = your Postmark Server API token
+      # (the same server can also handle inbound). SMTP_FROM must be a Postmark-
+      # verified sender, e.g. admin@spectre-assets.com. Check status any time at
+      # /api/health → checks.emailDeliveryConfigured. (Alternatively use the
+      # SMTP_HOST/PORT/USER/PASS set instead of Postmark.)
+      - key: POSTMARK_SERVER_TOKEN
+        sync: false
+      - key: SMTP_FROM
+        sync: false
+      - key: APP_BASE_URL
+        value: https://spectre-assets.com
       - key: BACKUP_PASSPHRASE
         sync: false
       - key: BACKUP_CRON_TOKEN
