@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import { NextResponse } from "next/server";
 import { getDatabaseFilePath } from "@/lib/db";
+import { isEmailDeliveryConfigured } from "@/lib/mailer";
 export const runtime = "nodejs";
 
 export async function GET() {
@@ -15,6 +16,10 @@ export async function GET() {
     uptimeSeconds: Math.floor(process.uptime()),
     checks: {
       databaseFileExists: dbExists,
+      // True only when an outbound email provider (Postmark or SMTP) is set up,
+      // i.e. account-verification / password-reset emails can actually send.
+      // No secrets are exposed — just whether it's configured.
+      emailDeliveryConfigured: isEmailDeliveryConfigured(),
     },
   });
 }
