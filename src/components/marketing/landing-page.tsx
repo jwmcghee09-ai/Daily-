@@ -614,7 +614,7 @@ export default function LandingPage({
             <div className="hero-actions">
               <Link href={REGISTER} className="cta cta-accent cta-lg">Get Started Free <ArrowRight /></Link>
               <Link href={DEMO} className="cta cta-lg">Explore Demo</Link>
-              <Link href="/download" className="cta cta-outline cta-lg"><Download />Get the app</Link>
+              <Link href="/download" className="cta cta-app cta-lg"><Download />Get the app</Link>
             </div>
             <p className="hero-note"><Check />Built for Australian investors · No card required · Cancel anytime</p>
             <ClientStrip />

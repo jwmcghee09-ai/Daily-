@@ -60,6 +60,9 @@ export const SPECTRE_TEMPLATE_CSS = String.raw`
 .spectre-page .cta-lg svg { width: 18px; height: 18px; }
 .spectre-page .cta-accent { background: var(--primary); color: #fff; border-color: transparent; box-shadow: 0 18px 38px -16px color-mix(in oklab, var(--primary) 70%, transparent); }
 .spectre-page .cta-accent:hover { opacity: .93; transform: translateY(-1px); }
+/* "Get the app" is highlighted: a raised, red-bordered button that fills on hover. */
+.spectre-page .cta-app { background: #fff; color: var(--primary); border: 1.6px solid var(--primary); box-shadow: 0 14px 30px -14px color-mix(in oklab, var(--primary) 55%, transparent); }
+.spectre-page .cta-app:hover { background: var(--primary); color: #fff; border-color: transparent; transform: translateY(-1px); }
 @media (max-width: 760px) { .spectre-page .cta-lg { height: 54px; padding: 0 24px; font-size: 15px; } .spectre-page .hero-actions .cta-lg { flex: 1 1 100%; } }
 
 /* The .tone-N classes set fill (for bars and legend dots), but the Source Mix
