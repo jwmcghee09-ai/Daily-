@@ -31,6 +31,7 @@
 
 export interface YahooChartMetaLike {
   regularMarketPrice?: number;
+  regularMarketChangePercent?: number;
   previousClose?: number;
   chartPreviousClose?: number;
 }
@@ -47,6 +48,22 @@ export function validCloses(result: YahooChartResultLike | undefined): number[] 
 }
 
 /**
+ * The prior session's close from a plain array of daily closes — the one before
+ * the latest, skipping any trailing bar that merely repeats the latest value.
+ * Yahoo pads the series with a duplicate of the last close on weekends and after
+ * the close, so a naive `closes[length - 2]` equals the current price there and
+ * the day change reads as a flat 0%. Returns null when there is nothing prior.
+ */
+export function previousCloseFromCloses(closes: number[]): number | null {
+  if (closes.length < 2) return null;
+  const last = closes[closes.length - 1];
+  for (let i = closes.length - 2; i >= 0; i--) {
+    if (Math.abs(closes[i] - last) > 1e-9) return closes[i];
+  }
+  return closes[closes.length - 2];
+}
+
+/**
  * The close before the latest one, which is what a day's change is measured
  * against.
  *
@@ -57,10 +74,22 @@ export function validCloses(result: YahooChartResultLike | undefined): number[] 
  * exactly what this ordering makes it.
  */
 export function previousCloseFrom(result: YahooChartResultLike | undefined): number | null {
-  const closes = validCloses(result);
-  if (closes.length > 1) return closes[closes.length - 2];
-
   const meta = result?.meta ?? {};
+
+  // Yahoo's own day-change % is authoritative and sidesteps the trailing-
+  // duplicate trap below: on weekends and after the close the chart repeats the
+  // latest close, so closes[-2] equals the current price and the day change
+  // reads as a flat 0%. When the price and % are both present, back the prior
+  // close out of them instead.
+  const price = typeof meta.regularMarketPrice === "number" && meta.regularMarketPrice > 0 ? meta.regularMarketPrice : null;
+  const changePct = typeof meta.regularMarketChangePercent === "number" ? meta.regularMarketChangePercent : null;
+  if (price != null && changePct != null && Number.isFinite(changePct) && changePct > -100) {
+    return price / (1 + changePct / 100);
+  }
+
+  const seriesPrev = previousCloseFromCloses(validCloses(result));
+  if (seriesPrev != null) return seriesPrev;
+
   // Kept first among the metadata for the day it starts being returned; it is
   // the field that actually means what this function wants.
   if (typeof meta.previousClose === "number" && meta.previousClose > 0) return meta.previousClose;

@@ -3,6 +3,7 @@ import path from "node:path";
 import { NextRequest, NextResponse } from "next/server";
 import { getAuthenticatedUser } from "@/lib/auth";
 import { brokerCredentials, isBrokerConnected } from "@/lib/broker";
+import { previousCloseFromCloses } from "@/lib/yahoo-quote";
 import { buildPortfolioFeed } from "@/lib/portfolio-feed";
 
 export const runtime = "nodejs";
@@ -198,9 +199,8 @@ async function dashYahooQuote(symbol: string): Promise<MqData | null> {
     // See src/lib/yahoo-quote.ts.
     const closeSeries = (result?.indicators?.quote?.[0]?.close ?? [])
       .filter((c: number | null): c is number => typeof c === "number" && Number.isFinite(c) && c > 0);
-    const prev = closeSeries.length > 1
-      ? closeSeries[closeSeries.length - 2]
-      : meta.previousClose ?? meta.chartPreviousClose ?? price;
+    const prev = previousCloseFromCloses(closeSeries)
+      ?? meta.previousClose ?? meta.chartPreviousClose ?? price;
     return { price, prev, change: price - prev, changePct: prev > 0 ? ((price - prev) / prev) * 100 : 0 };
   } catch { return null; }
 }

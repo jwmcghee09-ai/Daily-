@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAuthenticatedUser } from "@/lib/auth";
 import { readUserEntitlements } from "@/lib/db";
+import { previousCloseFrom } from "@/lib/yahoo-quote";
 
 export const runtime = "nodejs";
 
@@ -284,13 +285,10 @@ async function yahooQuote(symbol: string): Promise<{ price: number | null; prevC
     const result = data?.chart?.result?.[0];
     const meta = result?.meta ?? {};
     const price = typeof meta.regularMarketPrice === "number" ? meta.regularMarketPrice : null;
-    // chartPreviousClose is the close BEFORE the requested range, not
-    // yesterday's, so the series is preferred. See src/lib/yahoo-quote.ts.
-    const seriesCloses = (result?.indicators?.quote?.[0]?.close ?? [])
-      .filter((c: number | null): c is number => typeof c === "number" && Number.isFinite(c) && c > 0);
-    const prevClose = seriesCloses.length > 1 ? seriesCloses[seriesCloses.length - 2]
-      : typeof meta.previousClose === "number" ? meta.previousClose
-      : typeof meta.chartPreviousClose === "number" ? meta.chartPreviousClose : null;
+    // Shared helper: prefers Yahoo's own day-change %, then the close series with
+    // trailing-duplicate bars skipped — otherwise a weekend/after-close response
+    // reads as a flat 0% change. See src/lib/yahoo-quote.ts.
+    const prevClose = previousCloseFrom(result);
     const name = meta.shortName ?? meta.longName ?? null;
     return { price, prevClose, name };
   } catch { return { price: null, prevClose: null, name: null }; }

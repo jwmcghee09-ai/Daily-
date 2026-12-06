@@ -4,6 +4,7 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { DataSource, isSyntheticTicker, PortfolioHolding, PortfolioState, RiskWindow } from "@/lib/portfolio";
 import { computeHoldingRisk, type HoldingRisk } from "@/lib/holding-risk";
+import { previousCloseFromCloses } from "@/lib/yahoo-quote";
 
 const DEFAULT_DB_FILE = path.join(process.cwd(), "data", "aladdin.sqlite");
 const RENDER_DISK_DIR = "/var/data";
@@ -1335,7 +1336,7 @@ function extractAsxQuote(result: YahooChartResult | undefined): AsxQuoteData {
     .filter((value) => Number.isFinite(value) && value > 0);
 
   const latestClose = validCloses.length > 0 ? validCloses[validCloses.length - 1] : null;
-  const seriesPrevClose = validCloses.length > 1 ? validCloses[validCloses.length - 2] : null;
+  const seriesPrevClose = previousCloseFromCloses(validCloses);
 
   const metaPrevClose = sanitizeNumber(result?.meta?.previousClose, Number.NaN);
   const chartPrevClose = sanitizeNumber(result?.meta?.chartPreviousClose, Number.NaN);

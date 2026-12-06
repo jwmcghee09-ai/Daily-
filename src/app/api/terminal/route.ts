@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { readTradingMemory } from "@/lib/db";
 import { getAuthenticatedUser } from "@/lib/auth";
+import { previousCloseFromCloses } from "@/lib/yahoo-quote";
 import { isTerminalRequestAuthorized } from "@/lib/terminal-auth";
 import { brokerHeaders, isBrokerConnected, BROKER_DISCONNECTED_MESSAGE } from "@/lib/broker";
 import { buildPortfolioFeed } from "@/lib/portfolio-feed";
@@ -46,9 +47,8 @@ async function yahooQuote(symbol: string): Promise<YahooQuote | null> {
     // See src/lib/yahoo-quote.ts.
     const closeSeries = (result?.indicators?.quote?.[0]?.close ?? [])
       .filter((c: number | null): c is number => typeof c === "number" && Number.isFinite(c) && c > 0);
-    const prev = closeSeries.length > 1
-      ? closeSeries[closeSeries.length - 2]
-      : meta.previousClose ?? meta.chartPreviousClose ?? price;
+    const prev = previousCloseFromCloses(closeSeries)
+      ?? meta.previousClose ?? meta.chartPreviousClose ?? price;
     const change = price - prev;
     const changePct = prev > 0 ? (change / prev) * 100 : 0;
     return { price, prev, change, changePct };

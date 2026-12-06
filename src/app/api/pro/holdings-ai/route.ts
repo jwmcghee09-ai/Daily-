@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import { getAuthenticatedUser } from "@/lib/auth";
 import { isEmailDeliveryConfigured, sendAiLimitReachedEmail } from "@/lib/mailer";
+import { previousCloseFromCloses } from "@/lib/yahoo-quote";
 import {
   readPortfolioState,
   readUserEntitlements,
@@ -265,7 +266,7 @@ async function fetchYahooQuote(symbol: string): Promise<{ price: number | null; 
       const closeSeries = ((result?.indicators?.quote?.[0]?.close ?? []) as (number | null)[])
         .filter((c): c is number => typeof c === "number" && Number.isFinite(c) && c > 0);
       const prevClose =
-        closeSeries.length > 1 ? closeSeries[closeSeries.length - 2]
+        closeSeries.length > 1 ? previousCloseFromCloses(closeSeries)
         : typeof meta.previousClose === "number" ? meta.previousClose
         : typeof meta.chartPreviousClose === "number" ? meta.chartPreviousClose
         : null;

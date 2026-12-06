@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAuthenticatedUser } from "@/lib/auth";
+import { previousCloseFromCloses } from "@/lib/yahoo-quote";
 
 export const runtime = "nodejs";
 
@@ -89,7 +90,7 @@ async function fetchQuote(symbol: string): Promise<QuoteData> {
        */
       const prevClose: number | null =
         typeof meta.previousClose === "number" && meta.previousClose > 0 ? meta.previousClose
-        : closes.length > 1 ? closes[closes.length - 2]
+        : closes.length > 1 ? previousCloseFromCloses(closes)
         : typeof meta.chartPreviousClose === "number" ? meta.chartPreviousClose
         : null;
       const yearHigh: number | null =
