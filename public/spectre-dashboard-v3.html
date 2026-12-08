@@ -5616,7 +5616,13 @@ tbody tr:hover{ background:rgba(245, 32, 20, .04) !important }
       }
     } catch (error) {
       if (!silent) {
-        showToast(error instanceof Error ? error.message : "Price refresh failed.", "error");
+        const raw = error instanceof Error ? error.message : "";
+        // A bare "Failed to fetch" is the browser's generic network error — make
+        // it actionable instead of cryptic.
+        const msg = !raw || /failed to fetch|load failed|networkerror/i.test(raw)
+          ? "Couldn't reach the server to refresh prices. Check your connection and try again."
+          : raw;
+        showToast(msg, "error");
       }
     } finally {
       if (!skipButtonState) {

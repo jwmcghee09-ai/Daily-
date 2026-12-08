@@ -2307,14 +2307,18 @@ export async function refreshAsxPrices(userId: string): Promise<PriceRefreshResu
   const updatedLabels = new Set<string>();
   const failedTickers: string[] = [];
 
-  // Sequential fetch reduces the chance of upstream rate limiting.
-  for (const ticker of uniqueAsxLikeTickers) {
-    let quote: AsxQuoteData | null = null;
-    // Retry once on failure
-    quote = await fetchAsxQuoteFromYahoo(ticker);
-    if (!quote) {
-      quote = await fetchAsxQuoteFromYahoo(ticker);
-    }
+  // Fetch every holding's quote in parallel (one retry each). Doing these one
+  // after another meant a multi-holding refresh ran long enough to be dropped by
+  // the platform's request timeout, which the browser reports as "Failed to
+  // fetch". Concurrency is bounded by the handful of distinct tickers held.
+  const asxQuoteEntries = await Promise.all(
+    uniqueAsxLikeTickers.map(async (ticker) => {
+      let quote = await fetchAsxQuoteFromYahoo(ticker);
+      if (!quote) quote = await fetchAsxQuoteFromYahoo(ticker);
+      return [ticker, quote] as const;
+    }),
+  );
+  for (const [ticker, quote] of asxQuoteEntries) {
     const price = sanitizeNumber(quote?.price, Number.NaN);
     const prevClose = sanitizeNumber(quote?.prevClose, price);
     const openPrice = sanitizeNumber(quote?.openPrice, Number.NaN);
@@ -2340,11 +2344,14 @@ export async function refreshAsxPrices(userId: string): Promise<PriceRefreshResu
     }
   }
 
-  for (const ticker of uniqueCryptoTickers) {
-    let quote = await fetchCryptoQuoteFromYahoo(ticker);
-    if (!quote) {
-      quote = await fetchCryptoQuoteFromYahoo(ticker);
-    }
+  const cryptoQuoteEntries = await Promise.all(
+    uniqueCryptoTickers.map(async (ticker) => {
+      let quote = await fetchCryptoQuoteFromYahoo(ticker);
+      if (!quote) quote = await fetchCryptoQuoteFromYahoo(ticker);
+      return [ticker, quote] as const;
+    }),
+  );
+  for (const [ticker, quote] of cryptoQuoteEntries) {
     const price = sanitizeNumber(quote?.price, Number.NaN);
     const prevClose = sanitizeNumber(quote?.prevClose, price);
     const openPrice = sanitizeNumber(quote?.openPrice, Number.NaN);
@@ -2365,8 +2372,10 @@ export async function refreshAsxPrices(userId: string): Promise<PriceRefreshResu
   }
 
   if (bullionRows.length > 0) {
-    const goldQuote = await fetchBullionSpotFromYahoo("gold");
-    const silverQuote = await fetchBullionSpotFromYahoo("silver");
+    const [goldQuote, silverQuote] = await Promise.all([
+      fetchBullionSpotFromYahoo("gold"),
+      fetchBullionSpotFromYahoo("silver"),
+    ]);
 
     for (const row of bullionRows) {
       const metal = detectBullionMetal(row);
@@ -2403,11 +2412,14 @@ export async function refreshAsxPrices(userId: string): Promise<PriceRefreshResu
         failedTickers.push(`${ticker} (us)`);
       }
     } else {
-      for (const ticker of uniqueUsTickers) {
-        let quote = await fetchUsQuoteFromYahoo(ticker);
-        if (!quote) {
-          quote = await fetchUsQuoteFromYahoo(ticker);
-        }
+      const usQuoteEntries = await Promise.all(
+        uniqueUsTickers.map(async (ticker) => {
+          let quote = await fetchUsQuoteFromYahoo(ticker);
+          if (!quote) quote = await fetchUsQuoteFromYahoo(ticker);
+          return [ticker, quote] as const;
+        }),
+      );
+      for (const [ticker, quote] of usQuoteEntries) {
         const usdPrice = sanitizeNumber(quote?.price, Number.NaN);
         const usdPrevClose = sanitizeNumber(quote?.prevClose, usdPrice);
         const usdOpenPrice = sanitizeNumber(quote?.openPrice, Number.NaN);
