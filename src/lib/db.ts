@@ -2938,10 +2938,14 @@ async function buildLookThroughRiskBasis(
       // Past the priced cap, or unpriceable from the book: price it on its own,
       // since a line the account actually holds must never drop out.
       const got = await returnsForSymbol(own.symbol, own.market, range, audUsdByDate).catch(() => null);
+      const key = position?.key ?? `${marketToSource(own.market)}:${own.symbol}`;
+      // Count its value toward the portfolio weight whether or not a return
+      // series could be fetched. Dropping an unpriceable line from the value map
+      // removed it from the weight denominator, so every other holding's weight
+      // was inflated (the shown rows summed to 100% without it).
+      addValue(key, position?.name || own.label, own.symbol, marketToSource(own.market), value);
       if (!got) { failedTickers.push(own.label); continue; }
       outlierReturnsRemoved += got.outliers;
-      const key = position?.key ?? `${marketToSource(own.market)}:${own.symbol}`;
-      addValue(key, position?.name || own.label, own.symbol, marketToSource(own.market), value);
       returnsByTicker.set(key, got.returns);
       continue;
     }
