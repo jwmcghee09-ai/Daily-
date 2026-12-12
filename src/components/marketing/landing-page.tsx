@@ -116,7 +116,12 @@ function HeroCharts() {
 function LaptopReveal() {
   const [p, setP] = useState(0);
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setP(1); return; }
+    // Phones and reduced-motion get the laptop statically open (the section is
+    // un-pinned in CSS at <=760px) so the page scrolls smoothly.
+    if (
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      window.matchMedia("(max-width: 760px)").matches
+    ) { setP(1); return; }
     const el = document.getElementById("laptop-reveal");
     let raf = 0;
     const onScroll = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => {
@@ -560,6 +565,9 @@ const REVEAL_SELECTOR = ".spectre-page section:not(.immersive-story):not(.laptop
 function useScrollReveal() {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // On phones everything stays visible at rest, so scrolling never lands on
+    // a blank screen waiting for a section to fade in.
+    if (window.matchMedia("(max-width: 760px)").matches) return;
     const io = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {

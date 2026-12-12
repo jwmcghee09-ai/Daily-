@@ -349,7 +349,7 @@ export const SPECTRE_TEMPLATE_CSS = String.raw`.spectre-page { font-family: 'DM 
 @media (max-width: 560px) { .ps-grid { grid-template-columns: 1fr; grid-template-rows: none; grid-auto-rows: 220px; } }
 
 .laptop-reveal { height: 300vh; position: relative; }
-.lr-sticky { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; perspective: 2000px; overflow: hidden; padding: 0 16px; }
+.lr-sticky { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; perspective: 2000px; overflow: hidden; padding: 0 16px; }
 .lr-glow { position: absolute; width: 900px; height: 600px; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in oklab, var(--primary) 35%, transparent), transparent 70%); filter: blur(40px); pointer-events: none; }
 .lr-caption { display: flex; align-items: center; gap: 10px; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted-foreground); margin: 0; position: relative; }
 .lr-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--primary); box-shadow: 0 0 0 0 var(--primary); animation: lr-pulse 1.8s infinite; }
@@ -459,7 +459,7 @@ export const SPECTRE_TEMPLATE_CSS = String.raw`.spectre-page { font-family: 'DM 
 
 /* Sticky scrollytelling: three chapters, one continuous visual scene. */
 .immersive-story { --story-progress: 0; height: 320vh; position: relative; background: var(--spectre-dark); }
-.story-sticky { position: sticky; top: 0; height: 100vh; min-height: 700px; overflow: hidden; isolation: isolate; }
+.story-sticky { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 700px; overflow: hidden; isolation: isolate; }
 .story-photo { position: absolute; inset: -5%; z-index: -3; }
 .story-photo img { width: 100%; height: 100%; object-fit: cover; transform: translate3d(0,calc(var(--story-progress) * -30px),0) scale(calc(1.08 + var(--story-progress) * .08)); will-change: transform; }
 .story-shade { position: absolute; inset: 0; z-index: -2; background: linear-gradient(90deg, color-mix(in oklab, var(--spectre-dark) 97%, transparent) 0%, color-mix(in oklab, var(--spectre-dark) 88%, transparent) 42%, color-mix(in oklab, var(--spectre-dark) 52%, transparent) 100%), linear-gradient(0deg, var(--spectre-dark), transparent 35%); }
@@ -957,4 +957,12 @@ export const SPECTRE_TEMPLATE_CSS = String.raw`.spectre-page { font-family: 'DM 
 .spectre-page .nav-links a.nav-download:hover { color: var(--primary); }
 .spectre-page .checkout-banner { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 13px 18px; font-size: 13px; font-weight: 600; background: color-mix(in oklab, var(--landing-action) 10%, var(--card)); color: var(--landing-ink); border-bottom: 1px solid var(--landing-rule); }
 .spectre-page .checkout-banner.cancelled { background: color-mix(in oklab, var(--muted-foreground) 12%, var(--card)); }
+
+/* Phone mitigations: a phone must scroll smoothly, not reveal section by
+ * section. Scroll-reveal is skipped in JS at <=760px, and the laptop section
+ * un-pins and shows statically open. */
+@media (max-width: 760px) {
+  .spectre-page .laptop-reveal { height: auto; }
+  .spectre-page .lr-sticky { position: static; height: auto; min-height: 0; padding: 48px 16px 52px; gap: 18px; }
+}
 `;
