@@ -1,51 +1,91 @@
 "use client";
 
-/**
- * SPECTRE landing page — a faithful port of the Lovable prototype
- * (spectre-asset-flow-studio / src/routes/index.tsx), rebuilt for this Next.js
- * app. The markup, copy, data and visuals are the Lovable design verbatim; only
- * the wiring at the edges is the real app's — the nav/CTA links point at the
- * real /signin, /dashboard demo and /research routes, so the working MCP
- * connector, auth and dashboard stay intact behind this page.
- *
- * Styling is the Lovable template.css, injected at runtime via <style> exactly
- * as the prototype did (see ./spectre-template-css), scoped under .spectre-page.
- *
- * Phone note: the page's standing rule is that a phone scrolls smoothly, not
- * section by section — so the scroll-reveal is disabled at <=760px and the
- * laptop section un-pins and shows statically open (the rest is the exact
- * Lovable layout, which is already responsive).
+/*
+ * SPECTRE landing page — ported verbatim from the design export
+ * (src/routes/index.tsx in the Lovable source) onto Next.js:
+ *   - TanStack <Link to> → next/link <Link href>
+ *   - shadcn <Button asChild> wrapping a link → a plain <Link className="cta">
+ *   - shadcn interactive <Button> → a plain <button>
+ *   - logged-out variant only (page.tsx redirects authenticated users)
+ *   - asset imports → /public string paths
+ *   - added: download CTAs (nav + hero) and the Stripe checkout banner
+ * The look is driven entirely by SPECTRE_TEMPLATE_CSS, scoped to .spectre-page.
  */
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ClaudeMark, ChatGPTMark, CursorMark, OllamaMark, LMStudioMark, ZedMark } from "./client-logos";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
-  ArrowRight, ArrowDown, BarChart3, Brain, Check, ChevronDown, Database, Download, Eye, FileSpreadsheet,
-  Layers, Lock, Newspaper, PieChart, Plug, Search, ShieldCheck, Sparkles, Target,
-  TrendingUp, Wallet, X,
+  ArrowRight, ArrowDown, BarChart3, Brain, Check, ChevronDown, Database, Download, Eye,
+  FileSpreadsheet, Layers, Lock, Newspaper, PieChart, Plug, Search, Server, ShieldCheck,
+  Sparkles, Target, Trash2, TrendingUp, Wallet, X,
 } from "lucide-react";
-import { SPECTRE_TEMPLATE_CSS } from "./spectre-template-css";
+import { SPECTRE_TEMPLATE_CSS as templateCSS } from "./spectre-template-css";
 
-// Real-app routes the Lovable links map onto.
+// Routes on the live site.
 const REGISTER = "/signin?mode=register&plan=free";
 const SIGNIN = "/signin";
 const DEMO = "/dashboard?demo=1";
 const RESEARCH = "/research";
+const DOWNLOAD = "/download";
 
-const DASH_PREVIEW = "/spectre-dashboard-shot.jpg";
-const PHOTO_INVESTOR = "/spectre-photo-investor.jpg";
-const PHOTO_SYDNEY = "/spectre-photo-sydney.jpg";
-const PHOTO_CHART = "/spectre-photo-chart.jpg";
+// Design assets, copied into /public (keyed by the design's own variable names).
+const dashboardPreview = "/spectre-dashboard-preview.jpg";
+const photoSydney = "/spectre-photo-sydney.jpg";
+const photoChart = "/spectre-photo-chart.jpg";
+const photoPortfolioDesk = "/spectre-photo-desk.jpg";
+const BRAND_MARK = "/spectre-mark.svg";
 
-const PERF = [100, 101.2, 100.6, 102.4, 103.1, 102.2, 104.6, 105.3, 104.1, 106.8, 107.9, 107.2, 109.4, 110.6, 109.8, 112.3];
-const BENCH = [100, 100.4, 100.1, 101.0, 101.6, 101.1, 102.3, 102.7, 102.0, 103.4, 103.9, 103.5, 104.6, 105.2, 104.8, 106.0];
+const PERF = [100,101.2,100.6,102.4,103.1,102.2,104.6,105.3,104.1,106.8,107.9,107.2,109.4,110.6,109.8,112.3];
+const BENCH = [100,100.4,100.1,101.0,101.6,101.1,102.3,102.7,102.0,103.4,103.9,103.5,104.6,105.2,104.8,106.0];
 function heroPath(d: number[], w: number, h: number) {
   const min = 99, max = 113;
   return d.map((v, i) => `${i ? "L" : "M"}${(i / (d.length - 1)) * w},${h - ((v - min) / (max - min)) * h}`).join(" ");
 }
+
+function ScrollProgress() {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    let raf = 0;
+    const update = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        const progress = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+        if (ref.current) ref.current.style.transform = `scaleX(${progress})`;
+      });
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => { window.removeEventListener("scroll", update); window.removeEventListener("resize", update); cancelAnimationFrame(raf); };
+  }, []);
+  return <div className="page-progress" aria-hidden="true"><div ref={ref} /></div>;
+}
+
+function useCinematicHero() {
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let raf = 0;
+    const update = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const rect = el.getBoundingClientRect();
+        const progress = Math.min(1, Math.max(0, -rect.top / Math.max(1, rect.height * 0.7)));
+        el.style.setProperty("--hero-scroll", progress.toFixed(3));
+      });
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => { window.removeEventListener("scroll", update); window.removeEventListener("resize", update); cancelAnimationFrame(raf); };
+  }, []);
+  return ref;
+}
+
 function HeroCharts() {
-  const alloc: [string, number, string][] = [["ASX shares", 38, "var(--foreground)"], ["Global ETFs", 27, "#3b3e46"], ["Super", 22, "#8a8f98"], ["Crypto & bullion", 13, "#cdd0d6"]];
+  const alloc: [string, number, string][] = [["ASX shares", 38, "var(--primary)"], ["Global ETFs", 27, "var(--spectre-teal, var(--chart-2))"], ["Super", 22, "var(--chart-3)"], ["Crypto & bullion", 13, "var(--chart-4)"]];
   let acc = 0;
   const stops = alloc.map(([, v, c]) => { const a = acc; acc += v; return `${c} ${a}% ${acc}%`; }).join(", ");
   return (
@@ -53,12 +93,12 @@ function HeroCharts() {
       <div className="hcard hcard-wide">
         <div className="hcard-head"><span>Portfolio vs ASX 200</span><strong className="up">+12.3%</strong></div>
         <svg viewBox="0 0 400 120" preserveAspectRatio="none" className="hline">
-          <defs><linearGradient id="hg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="var(--foreground)" stopOpacity=".16" /><stop offset="1" stopColor="var(--foreground)" stopOpacity="0" /></linearGradient></defs>
+          <defs><linearGradient id="hg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="var(--primary)" stopOpacity=".35" /><stop offset="1" stopColor="var(--primary)" stopOpacity="0" /></linearGradient></defs>
           <path d={`${heroPath(PERF, 400, 120)} L400,120 L0,120 Z`} fill="url(#hg)" />
           <path d={heroPath(BENCH, 400, 120)} fill="none" stroke="var(--muted-foreground)" strokeWidth="1.5" strokeDasharray="4 4" />
-          <path d={heroPath(PERF, 400, 120)} fill="none" stroke="var(--foreground)" strokeWidth="2.5" />
+          <path d={heroPath(PERF, 400, 120)} fill="none" stroke="var(--primary)" strokeWidth="2.5" />
         </svg>
-        <div className="hcard-legend"><span><i style={{ background: "var(--foreground)" }} />Your book</span><span><i style={{ background: "var(--muted-foreground)" }} />ASX 200</span><span>Sample data</span></div>
+        <div className="hcard-legend"><span><i style={{ background: "var(--primary)" }} />Your book</span><span><i style={{ background: "var(--muted-foreground)" }} />ASX 200</span><span>Sample data</span></div>
       </div>
       <div className="hcard">
         <div className="hcard-head"><span>Allocation</span><strong>4 sources</strong></div>
@@ -67,65 +107,25 @@ function HeroCharts() {
       </div>
       <div className="hcard">
         <div className="hcard-head"><span>Risk signals</span><strong>Sample data</strong></div>
-        <table className="risk-summary-table"><thead><tr><th>Signal</th><th>Value</th></tr></thead><tbody>{[["1-day VaR (95%)", "−1.3%", "Value at Risk — the most your portfolio would likely lose in a single day, 95% of the time."], ["Beta vs ASX 200", "1.18", "How much your portfolio moves with the ASX 200. Above 1 means it swings more than the market."], ["Max drawdown", "−12.1%", "The largest peak-to-trough fall over the period — your worst stretch so far."], ["Top-10 concentration", "57%", "How much of the portfolio sits in its ten biggest positions. Higher means less diversified."]].map(([n, v, tip]) => <tr key={n}><th scope="row"><Tip tip={tip}>{n}</Tip></th><td>{v}</td></tr>)}</tbody></table>
+        <table className="risk-summary-table"><thead><tr><th>Signal</th><th>Value</th></tr></thead><tbody>{[["1-day VaR (95%)", "−1.3%"], ["Beta vs ASX 200", "1.18"], ["Max drawdown", "−12.1%"], ["Top-10 concentration", "57%"]].map(([n,v]) => <tr key={n}><th scope="row">{n}</th><td>{v}</td></tr>)}</tbody></table>
       </div>
     </div>
-  );
-}
-
-function ShowcaseBand() {
-  return (
-    <section className="showcase-band">
-      <div className="spectre-container">
-        <div className="showcase-top"><span>SPECTRE / Portfolio intelligence</span><span>Australia · 2026</span></div>
-        <div className="showcase-main">
-          <div className="showcase-left">
-            <div className="showcase-wordmark">SPECTRE<span className="brand-dot">.</span></div>
-            <svg viewBox="0 0 640 150" preserveAspectRatio="none" className="showcase-chart" role="img" aria-label="Portfolio versus ASX 200">
-              <path d={heroPath(BENCH, 640, 150)} fill="none" stroke="rgba(255,255,255,.28)" strokeWidth="1.5" strokeDasharray="5 5" />
-              <path d={heroPath(PERF, 640, 150)} fill="none" stroke="#ffffff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </div>
-          <div className="showcase-card">
-            <div className="sc-head"><span className="sc-live"><i />Portfolio connected</span><span>Sample data</span></div>
-            <div className="sc-value">$314,320</div>
-            <div className="sc-delta"><strong>+12.3%</strong> vs ASX 200 +6.0%</div>
-            <svg viewBox="0 0 300 90" preserveAspectRatio="none" className="sc-mini" aria-hidden="true">
-              <path d={`${heroPath(PERF, 300, 90)} L300,90 L0,90 Z`} fill="rgba(18,19,24,.06)" />
-              <path d={heroPath(BENCH, 300, 90)} fill="none" stroke="var(--muted-foreground)" strokeWidth="1.3" strokeDasharray="4 4" />
-              <path d={heroPath(PERF, 300, 90)} fill="none" stroke="var(--foreground)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-            <div className="sc-foot"><span><Lock />Read-only AI access</span><span>10 tools</span></div>
-          </div>
-        </div>
-        <div className="showcase-tabs"><span>Real holdings</span><span>Fund look-through</span><span>Quant risk</span><span>Read-only AI</span></div>
-      </div>
-    </section>
   );
 }
 
 function LaptopReveal() {
   const [p, setP] = useState(0);
   useEffect(() => {
-    // Phones and reduced-motion get the laptop statically open (the section is
-    // un-pinned in CSS at <=760px) so the page scrolls smoothly.
-    const still =
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
-      window.matchMedia("(max-width: 760px)").matches;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setP(1); return; }
     const el = document.getElementById("laptop-reveal");
     let raf = 0;
-    const onScroll = () => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        if (still) { setP(1); return; }
-        if (!el) return;
-        const r = el.getBoundingClientRect();
-        const total = r.height - window.innerHeight;
-        setP(Math.min(1, Math.max(0, -r.top / (total * 0.8))));
-      });
-    };
+    const onScroll = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => {
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const total = r.height - window.innerHeight;
+      setP(Math.min(1, Math.max(0, -r.top / (total * 0.8))));
+    }); };
     onScroll();
-    if (still) return () => cancelAnimationFrame(raf);
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
     return () => { window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll); cancelAnimationFrame(raf); };
@@ -153,8 +153,7 @@ function LaptopReveal() {
           <div className="laptop">
             <div className="laptop-lid" style={{ transform: `rotateX(${lid}deg)` }}>
               <div className="laptop-screen">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={DASH_PREVIEW} alt="SPECTRE portfolio dashboard with metrics, history and allocation" width={1440} height={900} loading="lazy"
+                <img src={dashboardPreview} alt="SPECTRE portfolio dashboard with metrics, history and allocation" width={1440} height={900} loading="lazy"
                   style={{ opacity: ease((p - 0.2) / 0.35), transform: `scale(${1.15 - settle * 0.15})`, filter: `blur(${(1 - ease((p - 0.2) / 0.35)) * 8}px)` }} />
                 <div className="screen-boot" style={{ opacity: 1 - ease((p - 0.15) / 0.3) }}><span>SPECTRE<span className="brand-dot">.</span></span></div>
                 <div className="screen-shine" style={{ transform: `translateX(${-120 + settle * 260}%)` }} />
@@ -183,22 +182,20 @@ function PhotoStory() {
   return (
     <section className="section-pad spectre-container photo-story">
       <div className="ps-grid">
-        {/* eslint-disable @next/next/no-img-element */}
-        <figure className="ps-photo ps-tall"><img src={PHOTO_INVESTOR} alt="Investor reviewing portfolio charts on a laptop at night" width={1200} height={800} loading="lazy" />
-          <figcaption><strong>Ask at midnight.</strong><span>Your AI answers from your live book, not a guess.</span></figcaption></figure>
-        <figure className="ps-photo"><img src={PHOTO_SYDNEY} alt="Sydney skyline and Harbour Bridge at dusk" width={1200} height={800} loading="lazy" />
+        <figure className="ps-photo ps-tall ps-product-shot"><img src={dashboardPreview} alt="SPECTRE dashboard showing portfolio performance, allocation and risk" width={1440} height={900} loading="lazy" />
+          <figcaption><strong>Your entire book. One clear view.</strong><span>Your AI answers from your real holdings, not a guess.</span></figcaption></figure>
+        <figure className="ps-photo"><img src={photoSydney} alt="Sydney skyline and Harbour Bridge at dusk" width={1200} height={800} loading="lazy" />
           <figcaption><strong>Built for Australia.</strong><span>ASX, super funds, franking and AUD first.</span></figcaption></figure>
-        <figure className="ps-photo"><img src={PHOTO_CHART} alt="Close-up of candlestick chart on a trading screen" width={1200} height={800} loading="lazy" />
+        <figure className="ps-photo"><img src={photoChart} alt="Close-up of candlestick chart on a trading screen" width={1200} height={800} loading="lazy" />
           <figcaption><strong>Numbers computed in code.</strong><span>VaR, beta and drawdown you can trust.</span></figcaption></figure>
-        {/* eslint-enable @next/next/no-img-element */}
       </div>
       <div className="ps-charts">
         <div className="hcard">
-          <div className="hcard-head"><span>Sector exposure: you vs ASX 200</span><strong><Tip tip="Seeing the individual companies held inside your ETFs and managed funds — not just the fund names.">Look-through</Tip></strong></div>
+          <div className="hcard-head"><span>Sector exposure: you vs ASX 200</span><strong>Look-through</strong></div>
           <div className="sector-bars">{sectors.map(([n, a, b]) => (
             <div key={n} className="sb-row"><span>{n}</span><div className="sb-track"><i className="you" style={{ width: `${a * 2.6}%` }} /><i className="idx" style={{ width: `${b * 2.6}%` }} /></div><b>{a}%</b></div>
           ))}</div>
-          <div className="hcard-legend"><span><i style={{ background: "var(--foreground)" }} />Your book</span><span><i style={{ background: "var(--muted-foreground)" }} />ASX 200</span><span>Sample data</span></div>
+          <div className="hcard-legend"><span><i style={{ background: "var(--primary)" }} />Your book</span><span><i style={{ background: "var(--muted-foreground)" }} />ASX 200</span><span>Sample data</span></div>
         </div>
         <div className="hcard">
           <div className="hcard-head"><span>Monthly returns</span><strong className="up">+16.1% YTD</strong></div>
@@ -291,16 +288,15 @@ function path(vals: number[], w: number, h: number, pad = 12) {
 
 function Donut({ data, center, caption }: { data: { name: string; v: number }[]; center: string; caption: string }) {
   const C = 2 * Math.PI * 38;
-  const segs = data.map((d, i) => {
-    const len = (d.v / 100) * C;
-    const start = data.slice(0, i).reduce((s, x) => s + (x.v / 100) * C, 0);
-    return { name: d.name, len, start };
-  });
+  let off = 0;
   return (
     <svg className="donut" viewBox="0 0 100 100" role="img" aria-label={caption}>
-      {segs.map((seg, i) => (
-        <circle key={seg.name} className={`tone-${i % 4}`} cx="50" cy="50" r="38" fill="none" strokeWidth="11" strokeDasharray={`${seg.len - 1} ${C}`} strokeDashoffset={-seg.start} transform="rotate(-90 50 50)" />
-      ))}
+      {data.map((d, i) => {
+        const len = (d.v / 100) * C;
+        const el = <circle key={d.name} className={`tone-${i % 4}`} cx="50" cy="50" r="38" fill="none" strokeWidth="11" strokeDasharray={`${len - 1} ${C}`} strokeDashoffset={-off} transform="rotate(-90 50 50)" />;
+        off += len;
+        return el;
+      })}
       <text className="donut-number" x="50" y="52" textAnchor="middle">{center}</text>
       <text className="donut-caption" x="50" y="63" textAnchor="middle">{caption}</text>
     </svg>
@@ -350,6 +346,95 @@ function DrawdownChart() {
   );
 }
 
+function ImmersiveStory() {
+  const ref = useRef<HTMLElement>(null);
+  const [active, setActive] = useState(0);
+  const labels = ["One book", "Inside funds", "Real risk"];
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let raf = 0;
+    const update = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const rect = el.getBoundingClientRect();
+        const total = Math.max(1, rect.height - window.innerHeight);
+        const progress = Math.min(0.999, Math.max(0, -rect.top / total));
+        el.style.setProperty("--story-progress", progress.toFixed(3));
+        setActive(Math.min(2, Math.floor(progress * 3)));
+      });
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => { window.removeEventListener("scroll", update); window.removeEventListener("resize", update); cancelAnimationFrame(raf); };
+  }, []);
+
+  const goTo = (index: number) => {
+    const el = ref.current;
+    if (!el) return;
+    const top = window.scrollY + el.getBoundingClientRect().top;
+    const total = Math.max(0, el.offsetHeight - window.innerHeight);
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (total > 0 && !reduce && window.innerWidth > 760) {
+      window.scrollTo({ top: top + total * (index / labels.length + 0.03), behavior: "smooth" });
+    } else {
+      setActive(index);
+    }
+  };
+
+  return (
+    <section ref={ref} className="immersive-story" aria-label="A scroll-driven portfolio story">
+      <div className="story-sticky">
+        <div className="story-photo" aria-hidden="true"><img src={photoPortfolioDesk} alt="" width={1536} height={1024} loading="lazy" /></div>
+        <div className="story-shade" />
+        <div className="spectre-container story-inner">
+          <div className="story-intro">
+            <span className="eyebrow">One connected picture</span>
+            <h2>Your portfolio,<br />revealed layer by layer.</h2>
+            <p>Scroll through the same journey SPECTRE takes before your AI answers: every account, the companies inside your funds, then the risk underneath.</p>
+            <div className="story-steps" aria-label="Choose a portfolio layer">
+              {labels.map((label, i) => <button key={label} type="button" aria-pressed={active === i} onClick={() => goTo(i)}><span>0{i + 1}</span>{label}</button>)}
+            </div>
+          </div>
+          <div className="story-stage">
+            <article className={`story-panel ${active === 0 ? "active" : ""}`}>
+              <div className="story-card-top"><span>Consolidated portfolio</span><small>Sample data</small></div>
+              <strong className="story-value">$314,320</strong>
+              <span className="story-change">+12.3% since January</span>
+              <svg className="story-line" viewBox="0 0 400 120" preserveAspectRatio="none" role="img" aria-label="Sample portfolio rising against the ASX 200">
+                <path className="story-benchmark" d={heroPath(BENCH, 400, 120)} />
+                <path className="story-primary-line" d={heroPath(PERF, 400, 120)} />
+              </svg>
+              <div className="story-source-pills"><span>Broker</span><span>Super</span><span>Crypto</span><span>Bullion</span></div>
+              <p>Seven accounts become one clean, comparable book.</p>
+            </article>
+            <article className={`story-panel ${active === 1 ? "active" : ""}`}>
+              <div className="story-card-top"><span>Fund look-through</span><small>Sample data</small></div>
+              <h3>See what the ticker hides.</h3>
+              <div className="story-fund-meta"><span>IVV</span><strong>507 companies underneath</strong></div>
+              <div className="story-look-bars">
+                {LOOK.map((item) => <div key={item.name}><span>{item.name}</span><div><i style={{ width: `${item.real / 18 * 100}%` }} /><em style={{ width: `${item.statement / 18 * 100}%` }} /></div><strong>{item.real}%</strong></div>)}
+              </div>
+              <div className="hcard-legend"><span><i style={{ background: "var(--primary)" }} />True exposure</span><span><i style={{ background: "var(--muted-foreground)" }} />Statement</span></div>
+              <p>Overlap becomes visible, so concentration is measured on the companies you actually own.</p>
+            </article>
+            <article className={`story-panel ${active === 2 ? "active" : ""}`}>
+              <div className="story-card-top"><span>Risk engine</span><small>Sample data</small></div>
+              <h3>Numbers before narratives.</h3>
+              <table className="story-risk-table"><tbody>{[["1-day VaR (95%)", "−1.3%"], ["Beta vs ASX 200", "1.18"], ["Max drawdown", "−12.1%"], ["Top-10 concentration", "57%"]].map(([name, value]) => <tr key={name}><th scope="row">{name}</th><td>{value}</td></tr>)}</tbody></table>
+              <div className="story-monte"><span>500-path Monte Carlo projection</span><MonteFan /></div>
+              <p>Your AI receives calculated risk—not a plausible-sounding guess.</p>
+            </article>
+          </div>
+        </div>
+        <div className="story-scroll-hint"><span />Scroll to reveal</div>
+      </div>
+    </section>
+  );
+}
+
 type Tab = "overview" | "risk" | "funds" | "monte";
 
 function Workspace() {
@@ -361,7 +446,7 @@ function Workspace() {
         <span className="spectre-brand">SPECTRE<span className="brand-dot">.</span></span>
         <small>spectre-assets.com / dashboard</small>
         <div className="workspace-tabs">
-          {tabs.map(([id, label, Icon]) => <button key={id} className="btn-ghost" type="button" aria-pressed={tab === id} onClick={() => setTab(id)}><Icon />{label}</button>)}
+          {tabs.map(([id, label, Icon]) => <button key={id} type="button" aria-pressed={tab === id} onClick={() => setTab(id)}><Icon />{label}</button>)}
         </div>
         <div className="sidebar-bottom"><Lock />Read-only AI access</div>
       </aside>
@@ -440,7 +525,7 @@ function Scanner() {
     <div className="scanner-card">
       <form className="scan-input" onSubmit={(e) => { e.preventDefault(); run(); }}>
         <Search /><input aria-label="Ticker" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Try BHP, CBA, FMG" />
-        <button type="submit" className="cta btn-sm">Scan</button>
+        <button type="submit">Scan</button>
       </form>
       {err && <p className="scan-error">{err}</p>}
       <div className="scanner-result">
@@ -466,68 +551,15 @@ function Scanner() {
   );
 }
 
-function Heading({ eyebrow, title, text, id, icon }: { eyebrow: string; title: string; text?: string; id?: string; icon?: ReactNode }) {
-  return <div className="section-heading" id={id}><div><span className="eyebrow">{icon}{eyebrow}</span><h2>{title}</h2></div>{text && <p>{text}</p>}</div>;
+function Heading({ eyebrow, title, text, id }: { eyebrow: string; title: string; text?: string; id?: string }) {
+  return <div className="section-heading" id={id}><div><span className="eyebrow">{eyebrow}</span><h2>{title}</h2></div>{text && <p>{text}</p>}</div>;
 }
 
-// Counts up from 0 to the target when it first scrolls into view.
-function CountUp({ to, suffix = "", prefix = "", decimals = 0, duration = 1300 }: { to: number; suffix?: string; prefix?: string; decimals?: number; duration?: number }) {
-  const [val, setVal] = useState(0);
-  const ref = useRef<HTMLSpanElement>(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setVal(to); return; }
-    let done = false;
-    const io = new IntersectionObserver((entries) => {
-      for (const e of entries) {
-        if (!e.isIntersecting || done) continue;
-        done = true;
-        const start = performance.now();
-        const tick = (now: number) => {
-          const t = Math.min(1, (now - start) / duration);
-          setVal(to * (1 - Math.pow(1 - t, 3)));
-          if (t < 1) requestAnimationFrame(tick); else setVal(to);
-        };
-        requestAnimationFrame(tick);
-        io.disconnect();
-      }
-    }, { threshold: 0.4 });
-    io.observe(el);
-    return () => io.disconnect();
-  }, [to, duration]);
-  return <span ref={ref}>{prefix}{val.toFixed(decimals)}{suffix}</span>;
-}
-
-// "Works with" strip of the MCP clients, using the real monochrome brand marks.
-function ClientStrip() {
-  const clients: [string, ReactNode][] = [
-    ["Claude", <ClaudeMark key="c" />], ["ChatGPT", <ChatGPTMark key="g" />], ["Cursor", <CursorMark key="cu" />],
-    ["Ollama", <OllamaMark key="o" />], ["LM Studio", <LMStudioMark key="l" />], ["Zed", <ZedMark key="z" />],
-  ];
-  return (
-    <div className="client-strip">
-      <span className="cs-label">Works with</span>
-      <div className="cs-logos">{clients.map(([name, mark]) => <span key={name} className="cs-logo" title={name}>{mark}<i>{name}</i></span>)}</div>
-    </div>
-  );
-}
-
-// Inline glossary tooltip: a dashed term that explains itself on hover/focus.
-// `align="left"` anchors the card to the term's left edge near page margins.
-function Tip({ children, tip, align, down }: { children: ReactNode; tip: string; align?: "left"; down?: boolean }) {
-  const cls = ["tip", align === "left" ? "tip-left" : "", down ? "tip-down" : ""].filter(Boolean).join(" ");
-  return <span className={cls} tabIndex={0} data-tip={tip}>{children}</span>;
-}
-
-const REVEAL_SELECTOR = ".spectre-page section, .product-item, .why-item, .feature-list article, .workflow-step, .note-grid > div, .metrics-strip > div, .compare > div";
+const REVEAL_SELECTOR = ".spectre-page section:not(.immersive-story):not(.laptop-reveal), .product-item, .why-item, .feature-list article, .workflow-step, .note-grid > div, .metrics-strip > div, .compare > div";
 
 function useScrollReveal() {
   useEffect(() => {
-    // Desktop only: on phones the page stays fully visible at rest so it scrolls
-    // smoothly instead of revealing section by section.
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    if (window.matchMedia("(max-width: 760px)").matches) return;
     const io = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
@@ -551,24 +583,28 @@ function useScrollReveal() {
   }, []);
 }
 
-type CheckoutState = "success" | "cancelled" | null;
-type CheckoutPlan = "free" | "plus" | "pro";
-
 export default function LandingPage({
-  checkoutState = null,
-  checkoutPlan = "free",
+  checkoutState,
+  checkoutPlan,
 }: {
-  checkoutState?: CheckoutState;
-  checkoutPlan?: CheckoutPlan;
+  checkoutState: "success" | "cancelled" | null;
+  checkoutPlan: "free" | "plus" | "pro";
 }) {
   const [open, setOpen] = useState(0);
+  const heroRef = useCinematicHero();
   useScrollReveal();
+
   const checkoutMessage =
     checkoutState === "success"
-      ? `${checkoutPlan === "pro" ? "Pro" : "Plus"} plan checkout complete. Your subscription will activate shortly.`
+      ? checkoutPlan === "pro"
+        ? "Checkout complete — your SPECTRE Pro plan is active."
+        : checkoutPlan === "plus"
+          ? "Checkout complete — your plan is active."
+          : "You're all set — welcome to SPECTRE."
       : checkoutState === "cancelled"
-        ? "Stripe checkout was cancelled."
+        ? "Checkout cancelled — you have not been charged."
         : null;
+
   return (
     <>
       <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -576,55 +612,82 @@ export default function LandingPage({
       {/* eslint-disable-next-line @next/next/no-page-custom-font */}
       <link
         rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
       />
-      <style dangerouslySetInnerHTML={{ __html: SPECTRE_TEMPLATE_CSS }} />
+      <style dangerouslySetInnerHTML={{ __html: templateCSS }} />
       <main className="spectre-page">
-        <Tape />
-        <div className="nav-wrap">
-          <div className="spectre-container">
-            <nav className="spectre-nav">
-              <Link className="spectre-brand" href="/">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/spectre-mark.svg" alt="" aria-hidden="true" width={29} height={29} />
-                SPECTRE<span className="brand-dot">.</span>
-              </Link>
-              <div className="nav-links"><a href="#ai">AI</a><a href="#funds">Funds</a><a href="#scanner">Scanner</a><a href="#connect">Connect</a><Link href={RESEARCH}>Research</Link><Link href={DEMO}>Demo</Link><Link href="/download">Get the app</Link></div>
-              <div className="nav-actions">
-                <Link href={SIGNIN} className="cta cta-ghost">Sign In</Link>
-                <Link href={REGISTER} className="cta">Get Started Free</Link>
-              </div>
-            </nav>
+        {checkoutMessage && (
+          <div className={`checkout-banner ${checkoutState === "cancelled" ? "cancelled" : ""}`} role="status">
+            {checkoutState === "success" ? <Check /> : <X />}
+            {checkoutMessage}
           </div>
+        )}
+        <ScrollProgress />
+        <Tape />
+        <div className="spectre-container hero-nav-wrap">
+          <nav className="spectre-nav" aria-label="Main navigation">
+            <a className="spectre-brand" href="/"><img src={BRAND_MARK} alt="" width={29} height={29} />SPECTRE<span className="brand-dot">.</span></a>
+            <div className="nav-links">
+              <a href="#ai">AI</a><a href="#funds">Funds</a><a href="#scanner">Scanner</a><a href="#connect">Connect</a>
+              <Link href={RESEARCH}>Research</Link>
+              <Link href={DEMO}>Demo</Link>
+              <Link href={DOWNLOAD} className="nav-download"><Download />Get the app</Link>
+            </div>
+            <div className="nav-actions">
+              <Link href={SIGNIN} className="cta">Sign In</Link>
+              <Link href={REGISTER} className="cta">Get Started Free</Link>
+            </div>
+          </nav>
         </div>
 
-        <div className="spectre-container">
-          <header className="hero-intro">
-            {checkoutMessage ? <div className={`checkout-banner ${checkoutState === "success" ? "success" : ""}`}>{checkoutMessage}</div> : null}
-            <span className="eyebrow"><Plug />The connector for your AI · Australia</span>
-            <h1>Your AI.<br />Your whole portfolio.<br /><span>One connection.</span></h1>
-            <p>One link gives your AI your real holdings, the companies inside your funds, and risk numbers that are actually right.</p>
-            <div className="hero-connector" aria-label="How SPECTRE connects">
-              <div className="hc-col"><small>Your AI</small><span>Claude</span><span>ChatGPT</span><span>Cursor</span><span>Ollama</span></div>
-              <div className="hc-line"><i /><em><Tip down tip="Model Context Protocol — the open standard that lets an AI assistant plug straight into an outside tool or data source.">MCP</Tip></em></div>
-              <div className="hc-hub"><strong>SPECTRE<span className="brand-dot">.</span></strong><small>10 tools</small></div>
-              <div className="hc-line"><i /><em><Tip down tip="SPECTRE can read your positions to analyse them. It can never move money or place a trade.">read-only</Tip></em></div>
-              <div className="hc-col"><small>Your money</small><span>Broker</span><span>Super</span><span>Crypto & bullion</span><span>Fund filings</span></div>
+        <header ref={heroRef} className="hero-intro cinematic-hero">
+          <div className="spectre-container hero-layout">
+            <div className="hero-copy">
+              <span className="eyebrow"><Plug />The connector for your AI · Australia</span>
+              <h1>Your AI.<br />Your whole portfolio.<br /><span>One connection.</span></h1>
+              <p>One link gives your AI your real holdings, the companies inside your funds, and risk numbers that are actually right.</p>
+              <div className="hero-connector" aria-label="How SPECTRE connects">
+                <div className="hc-col"><small>Your AI</small><span>Claude</span><span>ChatGPT</span><span>Cursor</span><span>Ollama</span></div>
+                <div className="hc-line"><i /><em>MCP</em></div>
+                <div className="hc-hub"><strong>SPECTRE<span className="brand-dot">.</span></strong><small>10 tools</small></div>
+                <div className="hc-line"><i /><em>read-only</em></div>
+                <div className="hc-col"><small>Your money</small><span>Broker</span><span>Super</span><span>Crypto & bullion</span><span>Fund filings</span></div>
+              </div>
+              <div className="hero-mobile-connector"><span>Claude + ChatGPT</span><ArrowRight /><strong>SPECTRE</strong><ArrowRight /><span>Your portfolio</span></div>
+              <div className="hero-actions">
+                <Link href={REGISTER} className="cta">Get Started Free <ArrowRight /></Link>
+                <Link href={DOWNLOAD} className="cta cta-app"><Download />Get the app</Link>
+                <Link href={DEMO} className="cta">Explore Demo</Link>
+              </div>
+              <p className="hero-note"><Check />Read-only access · No card required</p>
             </div>
-            <div className="hero-actions">
-              <Link href={REGISTER} className="cta cta-accent cta-lg">Get Started Free <ArrowRight /></Link>
-              <Link href={DEMO} className="cta cta-lg">Explore Demo</Link>
-              <Link href="/download" className="cta cta-app cta-lg"><Download />Get the app</Link>
+          </div>
+          <div className="hero-showcase">
+            <div className="hero-showcase-grid" aria-hidden="true" />
+            <div className="hero-showcase-top"><span>SPECTRE / PORTFOLIO INTELLIGENCE</span><span>AUSTRALIA · 2026</span></div>
+            <div className="hero-showcase-title" aria-hidden="true">SPECTRE<span>.</span></div>
+            <svg className="hero-showcase-chart" viewBox="0 0 1200 360" preserveAspectRatio="none" role="img" aria-label="Illustrative portfolio performance rising against the ASX 200">
+              <path className="hero-showcase-benchmark" d={heroPath(BENCH, 1200, 360)} />
+              <path className="hero-showcase-line" d={heroPath(PERF, 1200, 360)} />
+            </svg>
+            <div className="hero-floating-card" aria-label="Illustrative portfolio snapshot">
+              <div className="hero-float-top"><span><i />Portfolio connected</span><small>Sample data</small></div>
+              <strong>$314,320</strong>
+              <div className="hero-float-change"><span>+12.3%</span><small>vs ASX 200 +6.0%</small></div>
+              <svg viewBox="0 0 400 120" preserveAspectRatio="none" role="img" aria-label="Illustrative rising portfolio chart">
+                <path className="hero-float-bench" d={heroPath(BENCH, 400, 120)} />
+                <path className="hero-float-line" d={heroPath(PERF, 400, 120)} />
+              </svg>
+              <div className="hero-float-footer"><span><Lock />Read-only AI access</span><span>10 tools</span></div>
             </div>
-            <p className="hero-note"><Check />Built for Australian investors · No card required · Cancel anytime</p>
-            <ClientStrip />
-          </header>
-        </div>
-        <ShowcaseBand />
-        <div className="spectre-container"><HeroCharts /></div>
+            <div className="hero-showcase-bottom"><span>REAL HOLDINGS</span><span>FUND LOOK-THROUGH</span><span>QUANT RISK</span><span>READ-ONLY AI</span></div>
+          </div>
+          <div className="spectre-container hero-data-dock"><HeroCharts /></div>
+        </header>
+
         <section id="funds" className="section-pad spectre-container">
-          <Heading icon={<Layers />} eyebrow="Fund look-through" title="Your funds. The companies underneath." text="See the real companies inside your ETFs, managed funds and super — matched to official filings, never guessed." />
-          <div className="fund-source-strip"><span><Database /><Tip tip="A monthly portfolio filing US funds submit to the SEC — the full list of exactly what the fund holds." align="left">SEC N-PORT</Tip></span><span><FileSpreadsheet /><Tip tip="A quarterly filing of a manager's US-listed holdings. It covers only reportable US securities, so it's a partial view of the fund." align="left">Manager 13F · partial</Tip></span><span><Search />Official fund research</span><Link href={REGISTER} className="cta cta-outline btn-sm">Look through my funds <ArrowRight /></Link></div>
+          <Heading eyebrow="Fund look-through" title="Your funds. The companies underneath." text="Reveal overlapping companies across ETFs, managed funds and super. Match dated issuer holdings or SEC N-PORT to the exact fund; use manager 13F only where independently verified as applicable." />
+          <div className="fund-source-strip"><span><Database />SEC N-PORT</span><span><FileSpreadsheet />Manager 13F · partial</span><span><Search />Official fund research</span><Link href={REGISTER} className="cta cta-outline btn-sm">Look through my funds <ArrowRight /></Link></div>
           <p className="flow-caption">Illustrative breakdowns below — not fetched SEC filings.</p>
           <div className="product-grid">
             <article className="product-item">
@@ -672,23 +735,24 @@ export default function LandingPage({
             <p className="flow-caption">Your risk score runs on the looked-through figure, because that is the exposure you actually carry.</p>
           </div>
 
-          <p className="flow-caption" style={{ marginTop: 28 }}>Every breakdown is matched to an official filing. Missing holdings stay visible — never guessed.</p>
+          <p className="flow-caption" style={{ marginTop: 28 }}>Verify fund name, series/share class, report date and coverage before saving. N-PORT describes a registered fund; 13F describes a manager&rsquo;s reportable securities, not the whole fund. Missing holdings stay visible, never guessed. Direct source files can be read where permitted; blocked sources require upload.</p>
         </section>
 
         <LaptopReveal />
         <div className="spectre-container">
           <div id="workspace-demo"><Workspace /></div>
           <div className="metrics-strip">
-            <div><strong><CountUp to={9} /></strong><span>Import sources</span></div>
-            <div><strong><CountUp to={12} suffix="+" /></strong><span>Risk signals</span></div>
-            <div><strong><CountUp to={500} /></strong><span><Tip tip="A simulation that runs your portfolio through 500 random future paths to show the range of outcomes, not just one guess.">Monte Carlo</Tip> paths</span></div>
-            <div><strong><CountUp to={3} /></strong><span>Quant · AI · Research</span></div>
+            <div><strong>9</strong><span>Import sources</span></div>
+            <div><strong>12+</strong><span>Risk signals</span></div>
+            <div><strong>500</strong><span>Monte Carlo paths</span></div>
+            <div><strong>3</strong><span>Quant · AI · Research</span></div>
           </div>
         </div>
 
+        <ImmersiveStory />
         <PhotoStory />
         <section className="section-pad spectre-container">
-          <Heading icon={<Sparkles />} eyebrow="Why connect it" title="Three things your AI can&rsquo;t do without SPECTRE." />
+          <Heading eyebrow="Why connect it" title="Three things your AI can&rsquo;t do without SPECTRE." />
           <div className="why-grid">
             {[[Eye, "Sees inside your funds", "It reads each ETF and super fund's filings down to the companies you really own — not just the ticker."],
               [Target, "Knows your true concentration", "Overlap across funds and super surfaces, so it sees 5.3% CBA, not the 5.0% your holdings table shows."],
@@ -737,7 +801,7 @@ export default function LandingPage({
         </section>
 
         <section id="connect" className="section-pad spectre-container">
-          <Heading icon={<Plug />} eyebrow="The connector" title="Make the AI you already use your financial analyst." text="SPECTRE speaks the Model Context Protocol, so Claude, ChatGPT or a model on your own machine plugs straight into your portfolio." />
+          <Heading eyebrow="The connector" title="Make the AI you already use your financial analyst." text="SPECTRE speaks the Model Context Protocol, so Claude, ChatGPT or a model on your own machine plugs straight into your portfolio." />
           <div className="connect-grid">
             <div className="connector-diagram">
               <p className="research-label">The AI you already use</p>
@@ -745,7 +809,7 @@ export default function LandingPage({
               <ArrowDown />
               <div className="connector-hub">SPECTRE<span className="brand-dot">.</span> <small>10 tools · MCP</small></div>
               <ArrowDown />
-              <div className="connector-clients"><span>Broker &amp; shares</span><span>Superannuation</span><span>Crypto &amp; bullion</span><span>SEC &amp; issuer filings</span></div>
+              <div className="connector-clients"><span>Broker & shares</span><span>Superannuation</span><span>Crypto & bullion</span><span>SEC & issuer filings</span></div>
               <p className="research-label">Your money</p>
             </div>
             <div className="console">
@@ -760,8 +824,8 @@ export default function LandingPage({
 
         <section className="workflow-band section-pad">
           <div className="spectre-container">
-            <Heading icon={<Newspaper />} eyebrow="Research terminal" title="The market data behind every answer." text="The same feeds the AI reads: ASX equities, macro, earnings, crypto, commodities, treasury curves, and positioning data." />
-            <Link href={RESEARCH} className="cta cta-outline mb-6">Open research terminal <ArrowRight /></Link>
+            <Heading eyebrow="Research terminal" title="The market data behind every answer." text="The same feeds the AI reads: ASX equities, macro, earnings, crypto, commodities, treasury curves, and positioning data." />
+            <div style={{ marginBottom: 24 }}><Link href={RESEARCH} className="cta cta-outline">Open research terminal <ArrowRight /></Link></div>
             <div className="research-grid">
               <div className="product-item"><h4>Macro snapshot</h4>
                 {[["ASX 200", "8,214"], ["RBA Cash Rate", "3.60%"], ["US 10Y Yield", "4.21%"], ["AU-US 10Y Spread", "-0.42%"], ["Copper", "+1.1%"], ["Brent Crude", "74.20"]].map(([k, v]) => <div className="market-row two" key={k}><span>{k}</span><strong>{v}</strong></div>)}
@@ -775,21 +839,21 @@ export default function LandingPage({
         </section>
 
         <section className="section-pad spectre-container">
-          <Heading icon={<FileSpreadsheet />} eyebrow="How it works" title="From CSV to clear answers in three steps." />
+          <Heading eyebrow="How it works" title="From CSV to clear answers in three steps." />
           <div className="steps-row">
             <div className="product-item"><span className="eyebrow">Step 01</span><h3>Import portfolio</h3><p>Drop CSV or XLSX files — super, ASX, crypto, funds, bullion.</p>
               <ul className="file-list"><li><FileSpreadsheet />commsec_export.csv <Check /></li><li><FileSpreadsheet />spaceship_super.csv <Check /></li><li><FileSpreadsheet />coinspot_wallet.xlsx <Check /></li></ul></div>
             <div className="product-item"><span className="eyebrow">Step 02</span><h3>Normalized holdings</h3><p>Every source merged into one clean table with weights and values.</p>
               <table className="fund-table"><thead><tr><th>Source</th><th>Weight</th><th>Value</th></tr></thead><tbody><tr><td>CommSec</td><td>7.3%</td><td>$92.7k</td></tr><tr><td>Super</td><td>5.1%</td><td>$64.8k</td></tr><tr><td>CoinSpot</td><td>—</td><td>—</td></tr></tbody></table></div>
-            <div className="product-item"><span className="eyebrow">Step 03</span><h3>Quant, AI &amp; research</h3><p>Risk engine, AI analyst and research terminal open on your real book.</p>
+            <div className="product-item"><span className="eyebrow">Step 03</span><h3>Quant, AI & research</h3><p>Risk engine, AI analyst and research terminal open on your real book.</p>
               <Bars data={QUANT.slice(0, 3)} /></div>
           </div>
         </section>
 
         <section className="connect-band section-pad spectre-container">
-          <Heading icon={<Lock />} eyebrow="Privacy & security" title="Your portfolio is yours alone." text="Your holdings power your private workspace and your AI's answers — nothing else. We never sell your data, every connection to your accounts is read-only, and you can erase everything in one click." />
+          <Heading eyebrow="Security" title="Your data stays yours." />
           <div className="note-grid four">
-            {[[Lock, "Two-factor sign-in", "Protect your account with an authenticator app (TOTP) and one-time recovery codes, on top of scrypt-hashed passwords and secure, http-only session cookies."], [Eye, "Read-only by design", "SPECTRE connects to your broker, super and exchanges read-only. It can analyse your positions — it can never move money or place a trade."], [Database, "We never sell your data", "Your holdings build your workspace and your AI's answers, and nothing more. Product analytics never carry portfolio data."], [ShieldCheck, "Encrypted & deletable", "HTTPS with CSP, HSTS and anti-framing headers, encrypted backups, and one-click deletion of holdings, snapshots and alerts."]].map(([I, t, d]) => {
+            {[[Database, "No data selling", "Holdings are used only to build your workspace. Site analytics never carry portfolio data."], [Trash2, "Delete anytime", "Clear holdings, snapshots, and alerts from the dashboard whenever you want."], [Lock, "Secure accounts", "scrypt password hashing, secure session cookies, and no card details on file."], [Server, "Hardened hosting", "HTTPS with CSP, HSTS, anti-framing headers, and encrypted backups."]].map(([I, t, d]) => {
               const Icon = I as typeof Lock;
               return <div key={t as string}><Icon className="note-icon" /><h4>{t as string}</h4><p>{d as string}</p></div>;
             })}
@@ -797,7 +861,7 @@ export default function LandingPage({
         </section>
 
         <section className="section-pad spectre-container">
-          <Heading icon={<Target />} eyebrow="Why SPECTRE?" title="So why not just a spreadsheet and a chatbot?" />
+          <Heading eyebrow="Why SPECTRE?" title="So why not just a spreadsheet and a chatbot?" />
           <div className="compare">
             <div><h4>Other approaches</h4>
               {["Generic chat tools with no view of your actual holdings", "Manual spreadsheets for super, crypto, bullion and broker accounts", "No Monte Carlo, tail-risk, alerts or memory between decisions"].map((t) => <p key={t}><X className="negative" />{t}</p>)}</div>
@@ -825,15 +889,16 @@ export default function LandingPage({
             <div><span className="eyebrow">Free while we grow</span><h2>Give your portfolio an AI analyst.</h2><p>No plans, no tiers, no card. Every feature is unlocked for everyone — the full research terminal, all pro analytics, dip alerts, and our best AI model.</p></div>
             <div className="hero-actions">
               <Link href={REGISTER} className="cta start-cta">Start Now — Free <ArrowRight /></Link>
-              <Link href={DEMO} className="cta cta-outline">Try The Demo First</Link>
+              <Link href={DOWNLOAD} className="cta">Get the app</Link>
+              <Link href={DEMO} className="cta">Try The Demo First</Link>
             </div>
           </div>
         </section>
 
         <footer className="spectre-footer spectre-container">
           <div className="footer-top">
-            <div><Link className="spectre-brand" href="/">SPECTRE<span className="brand-dot">.</span></Link><p className="flow-caption" style={{ maxWidth: 380 }}>AI portfolio intelligence for Australian investors managing multi-source portfolios across quant, research, and live monitoring.</p></div>
-            <div className="footer-links"><a href="#ai">AI Analysis</a><Link href={DEMO}>Demo</Link><Link href={RESEARCH}>Research</Link><Link href="/download">Desktop app</Link><a href="/terms">Terms of Service</a><a href="/privacy">Privacy Policy</a><a href="mailto:admin@spectre-assets.com">admin@spectre-assets.com</a></div>
+            <div><a className="spectre-brand" href="/"><img src={BRAND_MARK} alt="" width={29} height={29} />SPECTRE<span className="brand-dot">.</span></a><p className="flow-caption" style={{ maxWidth: 380 }}>AI portfolio intelligence for Australian investors managing multi-source portfolios across quant, research, and live monitoring.</p></div>
+            <div className="footer-links"><a href="#ai">AI Analysis</a><Link href={DEMO}>Demo</Link><Link href={RESEARCH}>Research</Link><Link href={DOWNLOAD}>Get the app</Link><Link href="/terms">Terms of Service</Link><Link href="/privacy">Privacy Policy</Link><a href="mailto:admin@spectre-assets.com">admin@spectre-assets.com</a></div>
           </div>
           <div className="footer-bottom">
             <p>Disclaimer: SPECTRE provides informational analytics only. Not financial, investment, tax, or legal advice. No result is guaranteed to be complete, current, or accurate. Use at your own risk.</p>
