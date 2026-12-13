@@ -64,6 +64,50 @@ const CSS = `
 .dl-ios-steps li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-1px;width:23px;height:23px;border-radius:50%;background:var(--text);color:#fff;font-size:12px;font-weight:600;display:grid;place-items:center}
 .dl-ios-steps svg{width:15px;height:15px;vertical-align:-3px;color:var(--text)}
 .dl-ios-a2hs{margin-top:14px;height:50px;font-size:15px}
+/* Animated, all-vector walkthrough of the iOS Add-to-Home-Screen gesture. */
+.a2hs-demo{margin:18px auto 2px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.a2hs-phone{position:relative;width:228px;height:446px;border-radius:34px;background:#0d0d10;border:2px solid #d7d7dd;box-shadow:0 22px 50px -24px rgba(20,20,30,.5);overflow:hidden}
+.a2hs-notch{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:82px;height:19px;background:#0d0d10;border-radius:0 0 13px 13px;z-index:6}
+.a2hs-screen{position:absolute;inset:6px;border-radius:28px;background:#fff;overflow:hidden}
+.a2hs-addr{position:absolute;top:0;left:0;right:0;height:38px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:11px;color:#55555f;background:#ececf0;border-bottom:1px solid #dcdce2;z-index:2}
+.a2hs-lock{width:8px;height:8px;border:1.5px solid #9a9aa2;border-radius:2px}
+.a2hs-page{position:absolute;top:38px;left:0;right:0;bottom:42px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.a2hs-page span{height:10px;border-radius:5px;background:#ededf1}
+.a2hs-page span:nth-child(1){width:66%;height:18px;background:#e0e0e6}
+.a2hs-page span:nth-child(5){width:55%}
+.a2hs-page span:nth-child(6){width:82%}
+.a2hs-toolbar{position:absolute;left:0;right:0;bottom:0;height:42px;display:flex;align-items:center;justify-content:space-around;background:#ececf0;border-top:1px solid #dcdce2;color:#6a6a72;font-size:17px;z-index:4}
+.a2hs-tb{opacity:.6}
+.a2hs-sharebtn{position:relative;display:inline-flex;align-items:center;justify-content:center;color:#d92712}
+.a2hs-sharebtn svg{width:19px;height:19px}
+.a2hs-ring{position:absolute;inset:-7px;border:2px solid #d92712;border-radius:50%;opacity:0;animation:a2hs-ring 9s ease-out infinite}
+.a2hs-sheet{position:absolute;left:0;right:0;bottom:0;height:74%;background:#f3f3f7;border-radius:18px 18px 0 0;box-shadow:0 -14px 32px -18px rgba(0,0,0,.4);z-index:5;display:flex;flex-direction:column;padding:8px 12px 0;transform:translateY(102%);animation:a2hs-sheet 9s cubic-bezier(.22,1,.36,1) infinite}
+.a2hs-grab{width:36px;height:4px;border-radius:2px;background:#c5c5cd;margin:0 auto 8px}
+.a2hs-sheethead{display:flex;flex-direction:column;padding:0 2px 8px;border-bottom:1px solid #e3e3e9}
+.a2hs-sheethead b{font-size:12px;color:#17171b}
+.a2hs-sheethead small{font-size:9px;color:#8a8a92;margin-top:1px}
+.a2hs-apps{display:flex;gap:10px;padding:10px 2px;border-bottom:1px solid #e3e3e9}
+.a2hs-apps i{width:30px;height:30px;border-radius:8px;background:linear-gradient(160deg,#dcdce4,#c9c9d2)}
+.a2hs-listclip{flex:1;overflow:hidden;position:relative}
+.a2hs-list{position:absolute;left:0;right:0;top:0;transform:translateY(-100px);animation:a2hs-scroll 9s cubic-bezier(.5,0,.2,1) infinite}
+.a2hs-row{display:flex;align-items:center;gap:11px;padding:11px 6px;font-size:12.5px;color:#17171b;border-bottom:1px solid #ededf1}
+.a2hs-row svg{width:17px;height:17px;color:#6a6a72;flex:none}
+.a2hs-target{color:#d92712;font-weight:600;border-radius:8px;background:transparent;animation:a2hs-target 9s ease-in-out infinite}
+.a2hs-target svg{color:#d92712}
+.a2hs-captions{position:relative;height:20px;width:100%;text-align:center}
+.a2hs-cap{position:absolute;left:0;right:0;font-size:13px;color:#55555f;opacity:0}
+.a2hs-cap b{color:var(--text,#17171b)}
+.a2hs-cap1{animation:a2hs-cap1 9s infinite}
+.a2hs-cap2{animation:a2hs-cap2 9s infinite}
+.a2hs-cap3{animation:a2hs-cap3 9s infinite}
+@keyframes a2hs-sheet{0%,24%{transform:translateY(102%)}32%,96%{transform:translateY(0)}100%{transform:translateY(102%)}}
+@keyframes a2hs-ring{0%{opacity:.85;transform:scale(.5)}8%{opacity:0;transform:scale(1.8)}10%{opacity:.85;transform:scale(.5)}18%{opacity:0;transform:scale(1.8)}19%,100%{opacity:0}}
+@keyframes a2hs-scroll{0%,42%{transform:translateY(0)}54%,94%{transform:translateY(-100px)}100%{transform:translateY(0)}}
+@keyframes a2hs-target{0%,56%{background:transparent}63%,92%{background:rgba(217,39,18,.13)}100%{background:transparent}}
+@keyframes a2hs-cap1{0%{opacity:0}3%,20%{opacity:1}26%,100%{opacity:0}}
+@keyframes a2hs-cap2{0%,34%{opacity:0}40%,48%{opacity:1}54%,100%{opacity:0}}
+@keyframes a2hs-cap3{0%,58%{opacity:0}64%,92%{opacity:1}96%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.a2hs-sheet,.a2hs-list,.a2hs-ring,.a2hs-target,.a2hs-cap1,.a2hs-cap2,.a2hs-cap3{animation:none!important}.a2hs-sheet{transform:translateY(0)}.a2hs-list{transform:translateY(-100px)}.a2hs-target{background:rgba(217,39,18,.13)}.a2hs-cap3{opacity:1}}
 @media (max-width:520px){.dl-btn{width:100%}}
 `;
 
