@@ -7720,5 +7720,27 @@ function _demoSnapshot(url) {
     .catch(function () { /* the dashes already say nothing is known */ });
 })();
 </script>
+<style id="spectre-mobile-fixes">
+/* Mobile fit fixes (phones). Keep in one authoritative block so it wins over
+   the scattered per-breakpoint rules above. */
+@media (max-width: 600px) {
+  /* Hero KPI grid: clean 2-col, lone last card spans full width (no dead cell). */
+  .hero-grid { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 8px !important; }
+  .hero-grid > .card { flex: none !important; width: auto !important; min-width: 0 !important; }
+  .hero-grid > .card:last-child:nth-child(odd) { grid-column: 1 / -1 !important; }
+
+  /* Main two-column layout: let the single-column track actually collapse to the
+     viewport instead of stretching to a wide table's min-content, which was
+     clipping every table on the right/left edges. */
+  .main-grid, .main-grid > *, .left-col, .right-col,
+  .left-col > *, .right-col > *, .left-col .card, .right-col .card { min-width: 0 !important; }
+
+  /* Wide data tables: cap to the card width and scroll sideways within it.
+     Also drop the desktop full-bleed negative margins that pulled the first
+     column under the card edge (clipping "SYMBOL" -> "YMBOL"). */
+  .table-wrap { overflow-x: auto !important; max-width: 100% !important; margin-left: 0 !important; margin-right: 0 !important; -webkit-overflow-scrolling: touch; }
+  .data-table { min-width: 520px; }
+}
+</style>
 </body>
 </html>
