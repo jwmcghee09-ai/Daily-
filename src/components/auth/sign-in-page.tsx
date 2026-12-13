@@ -428,9 +428,6 @@ export default function SignInPage({
             <Link href="/" className={`${styles.button} ${styles.ghostButton}`}>
               Back
             </Link>
-            <Link href="/dashboard?demo=1" className={`${styles.button} ${styles.demoButton}`}>
-              Live Demo
-            </Link>
           </div>
         </div>
       </header>
@@ -456,10 +453,6 @@ export default function SignInPage({
             </ul>
 
             <div className={styles.sideMeta}>
-              <div>
-                <span>Live demo</span>
-                <Link href="/dashboard?demo=1">Explore</Link>
-              </div>
               <div>
                 <span>Terms</span>
                 <Link href="/terms">Review</Link>

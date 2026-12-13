@@ -19,8 +19,11 @@ const EMBED_STYLE = `<style id="spectre-embed">
   .page-header { margin-top: 0 !important; }
 </style>`;
 
+// Demo mode has been retired — ?demo=1 no longer grants access.
+const DEMO_ENABLED = false;
+
 export async function GET(request: NextRequest) {
-  const isDemo = request.nextUrl.searchParams.get("demo") === "1";
+  const isDemo = DEMO_ENABLED && request.nextUrl.searchParams.get("demo") === "1";
   const isEmbed = request.nextUrl.searchParams.get("embed") === "1";
   let isTrader = false;
   if (!isDemo) {

@@ -247,8 +247,11 @@ async function fetchTraderAnalytics(userId: string): Promise<Record<string, unkn
   } catch { return null; }
 }
 
+// Demo mode has been retired — ?demo=1 no longer grants access.
+const DEMO_ENABLED = false;
+
 export async function GET(request: NextRequest) {
-  const isDemo = request.nextUrl.searchParams.get("demo") === "1";
+  const isDemo = DEMO_ENABLED && request.nextUrl.searchParams.get("demo") === "1";
   let isTrader = false;
   let traderUserId = "";
 
