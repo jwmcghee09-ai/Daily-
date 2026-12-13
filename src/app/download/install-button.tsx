@@ -31,6 +31,18 @@ function PlusSquare() {
   );
 }
 
+// The Safari "page menu" button (three lines) — on current iOS this is where
+// Share / Add to Home Screen live.
+function MenuGlyph() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <line x1="4" y1="7" x2="20" y2="7" />
+      <line x1="4" y1="12" x2="20" y2="12" />
+      <line x1="4" y1="17" x2="20" y2="17" />
+    </svg>
+  );
+}
+
 // A generic rounded-square glyph for the other share-sheet rows.
 function RowSquare() {
   return (
@@ -51,7 +63,6 @@ function A2HSVisual() {
       <div className="a2hs-phone">
         <div className="a2hs-notch" aria-hidden="true" />
         <div className="a2hs-screen">
-          <div className="a2hs-addr"><span className="a2hs-lock" />spectre-assets.com</div>
           <div className="a2hs-page"><span /><span /><span /><span /><span /><span /></div>
           <div className="a2hs-sheet">
             <div className="a2hs-grab" />
@@ -71,14 +82,14 @@ function A2HSVisual() {
           <div className="a2hs-toolbar">
             <span className="a2hs-tb">&#8249;</span>
             <span className="a2hs-tb">&#8250;</span>
-            <span className="a2hs-sharebtn"><ShareGlyph /><span className="a2hs-ring" /></span>
-            <span className="a2hs-tb">&#9633;</span>
+            <span className="a2hs-sharebtn"><MenuGlyph /><span className="a2hs-ring" /></span>
+            <span className="a2hs-tb a2hs-tb-addr">spectre-assets.com</span>
             <span className="a2hs-tb">&#8862;</span>
           </div>
         </div>
       </div>
       <div className="a2hs-captions" aria-hidden="true">
-        <span className="a2hs-cap a2hs-cap1">Tap <b>Share</b></span>
+        <span className="a2hs-cap a2hs-cap1">Tap the <b>menu</b></span>
         <span className="a2hs-cap a2hs-cap2">Scroll down</span>
         <span className="a2hs-cap a2hs-cap3"><b>Add to Home Screen</b></span>
       </div>
@@ -203,7 +214,7 @@ export default function InstallButton() {
           <>
             <A2HSVisual />
             <ol className="dl-ios-steps">
-              <li>Tap the <ShareGlyph /> <b>Share</b> button in Safari’s toolbar.</li>
+              <li>Tap the <MenuGlyph /> <b>menu</b> button in Safari’s bar (on some iPhones it’s the <ShareGlyph /> <b>Share</b> button).</li>
               <li>Scroll down and choose <b>Add to Home Screen</b>.</li>
               <li>Tap <b>Add</b>.</li>
             </ol>

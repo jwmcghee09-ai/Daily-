@@ -71,13 +71,14 @@ const CSS = `
 .a2hs-screen{position:absolute;inset:6px;border-radius:28px;background:#fff;overflow:hidden}
 .a2hs-addr{position:absolute;top:0;left:0;right:0;height:38px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:11px;color:#55555f;background:#ececf0;border-bottom:1px solid #dcdce2;z-index:2}
 .a2hs-lock{width:8px;height:8px;border:1.5px solid #9a9aa2;border-radius:2px}
-.a2hs-page{position:absolute;top:38px;left:0;right:0;bottom:42px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.a2hs-page{position:absolute;top:8px;left:0;right:0;bottom:42px;padding:16px;display:flex;flex-direction:column;gap:10px}
 .a2hs-page span{height:10px;border-radius:5px;background:#ededf1}
 .a2hs-page span:nth-child(1){width:66%;height:18px;background:#e0e0e6}
 .a2hs-page span:nth-child(5){width:55%}
 .a2hs-page span:nth-child(6){width:82%}
 .a2hs-toolbar{position:absolute;left:0;right:0;bottom:0;height:42px;display:flex;align-items:center;justify-content:space-around;background:#ececf0;border-top:1px solid #dcdce2;color:#6a6a72;font-size:17px;z-index:4}
 .a2hs-tb{opacity:.6}
+.a2hs-tb-addr{opacity:1;font-size:9px;background:#fff;border:1px solid #dcdce2;border-radius:11px;padding:4px 9px;color:#55555f;max-width:98px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .a2hs-sharebtn{position:relative;display:inline-flex;align-items:center;justify-content:center;color:#d92712}
 .a2hs-sharebtn svg{width:19px;height:19px}
 .a2hs-ring{position:absolute;inset:-7px;border:2px solid #d92712;border-radius:50%;opacity:0;animation:a2hs-ring 9s ease-out infinite}
