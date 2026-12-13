@@ -107,25 +107,53 @@ function ShowcaseBand() {
 function LaptopReveal() {
   const [p, setP] = useState(0);
   useEffect(() => {
-    // Phones and reduced-motion get the laptop statically open (the section is
-    // un-pinned in CSS at <=760px) so the page scrolls smoothly.
-    const still =
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
-      window.matchMedia("(max-width: 760px)").matches;
+    // Reduced-motion: show the laptop statically open, no animation.
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setP(1); return; }
+
     const el = document.getElementById("laptop-reveal");
+    if (!el) { setP(1); return; }
+
+    // Phones (incl. iOS): scroll-scrubbing a sticky 3D scene is janky because
+    // the address bar resizes the viewport mid-scroll, so the section is
+    // un-pinned in CSS and the laptop plays its open ONCE as it scrolls into
+    // view — a smooth, time-based tween rather than a scroll scrub.
+    const isMobile = window.matchMedia("(max-width: 760px)").matches;
+    if (isMobile) {
+      let tweenRaf = 0;
+      let started = false;
+      const run = () => {
+        const start = performance.now();
+        const dur = 1150;
+        const step = (now: number) => {
+          const t = Math.min(1, (now - start) / dur);
+          setP(t);
+          if (t < 1) tweenRaf = requestAnimationFrame(step);
+        };
+        tweenRaf = requestAnimationFrame(step);
+      };
+      const io = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) {
+            if (e.isIntersecting && !started) { started = true; run(); io.disconnect(); }
+          }
+        },
+        { threshold: 0.3 },
+      );
+      io.observe(el);
+      return () => { io.disconnect(); cancelAnimationFrame(tweenRaf); };
+    }
+
+    // Desktop: continuous scroll scrub through the pinned section.
     let raf = 0;
     const onScroll = () => {
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
-        if (still) { setP(1); return; }
-        if (!el) return;
         const r = el.getBoundingClientRect();
         const total = r.height - window.innerHeight;
         setP(Math.min(1, Math.max(0, -r.top / (total * 0.8))));
       });
     };
     onScroll();
-    if (still) return () => cancelAnimationFrame(raf);
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
     return () => { window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll); cancelAnimationFrame(raf); };
