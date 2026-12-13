@@ -14,7 +14,7 @@ const HTML = `<!DOCTYPE html>
   <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:#0e0e11;background-attachment:fixed;color:#504691;font-family:'Courier New',Courier,monospace;font-size:14px;min-height:100vh}
+body{background:#0e0e11;background-attachment:fixed;color:#8b8b94;font-family:'Courier New',Courier,monospace;font-size:14px;min-height:100vh}
 a{color:inherit;text-decoration:none}
 
 #topbar{background:#1b1b20;border-bottom:2px solid #f53314;padding:10px 22px;display:flex;align-items:center;gap:18px;font-size:12px;color:#999999;position:sticky;top:0;z-index:10}
@@ -51,12 +51,12 @@ a{color:inherit;text-decoration:none}
 .mode-card{border:1px solid #33333b;border-radius:8px;padding:13px 14px;cursor:pointer;background:#f8f6f8;transition:border-color .12s}
 .mode-card:hover{border-color:#4a4478}
 .mode-card.sel{border-color:#f53314;background:#e2d8d5;box-shadow:0 0 0 1px #f53314 inset}
-.mode-name{font-size:13px;font-weight:bold;color:#504691;margin-bottom:5px;letter-spacing:.04em}
+.mode-name{font-size:13px;font-weight:bold;color:#8b8b94;margin-bottom:5px;letter-spacing:.04em}
 .mode-card.sel .mode-name{color:#f53514}
 .mode-desc{font-size:11px;line-height:1.55;color:#777777}
 
 #custom-wrap{display:none;margin-top:10px}
-#custom-prompt{width:100%;background:#f8f6f8;border:1px solid #33333b;border-radius:6px;color:#504691;font-family:'Courier New',monospace;font-size:13px;padding:11px 13px;resize:vertical;min-height:90px;outline:none;line-height:1.6}
+#custom-prompt{width:100%;background:#f8f6f8;border:1px solid #33333b;border-radius:6px;color:#8b8b94;font-family:'Courier New',monospace;font-size:13px;padding:11px 13px;resize:vertical;min-height:90px;outline:none;line-height:1.6}
 #custom-prompt:focus{border-color:#f53314}
 
 .seg{display:flex;gap:8px;flex-wrap:wrap}
@@ -66,7 +66,7 @@ a{color:inherit;text-decoration:none}
 
 .lim-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
 .lim label{display:block;color:#888888;font-size:10px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
-.lim input{width:100%;background:#f8f6f8;border:1px solid #33333b;border-radius:6px;color:#504691;font-family:'Courier New',monospace;font-size:13px;padding:9px 11px;outline:none}
+.lim input{width:100%;background:#f8f6f8;border:1px solid #33333b;border-radius:6px;color:#8b8b94;font-family:'Courier New',monospace;font-size:13px;padding:9px 11px;outline:none}
 .lim input:focus{border-color:#f53314}
 .lim-note{font-size:11px;color:#999999;margin-top:12px;line-height:1.6;border-top:1px solid #dcdce0;padding-top:10px}
 .lim-note b{color:#666666}

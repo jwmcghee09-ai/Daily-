@@ -18,7 +18,7 @@ const HTML = `<!DOCTYPE html>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;overflow:hidden}
-body{background:#0e0e11;background-attachment:fixed;color:#504691;font-family:'DM Mono','Courier New',monospace;font-size:13.5px;display:flex;flex-direction:column}
+body{background:#0e0e11;background-attachment:fixed;color:#8b8b94;font-family:'DM Mono','Courier New',monospace;font-size:13.5px;display:flex;flex-direction:column}
 body::before{
   content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
   background:
@@ -75,11 +75,11 @@ body>*{position:relative;z-index:1}
 
 /* chat */
 #chat-msgs{flex:1;overflow-y:auto;min-height:0;padding:14px 14px 8px;display:flex;flex-direction:column;gap:12px}
-.cmsg-u{align-self:flex-end;background:rgba(245, 51, 20, .12);border:1px solid rgba(245, 51, 20, .28);border-radius:12px 12px 3px 12px;padding:9px 13px;max-width:92%;font-size:12.5px;color:#504691;white-space:pre-wrap;word-break:break-word}
-.cmsg-a{align-self:flex-start;background:rgba(255, 255, 255, .03);border:1px solid rgba(245, 51, 20, .12);border-radius:3px 12px 12px 12px;padding:9px 13px;max-width:94%;font-size:12.5px;color:#504691;white-space:pre-wrap;word-break:break-word;line-height:1.5}
+.cmsg-u{align-self:flex-end;background:rgba(245, 51, 20, .12);border:1px solid rgba(245, 51, 20, .28);border-radius:12px 12px 3px 12px;padding:9px 13px;max-width:92%;font-size:12.5px;color:#8b8b94;white-space:pre-wrap;word-break:break-word}
+.cmsg-a{align-self:flex-start;background:rgba(255, 255, 255, .03);border:1px solid rgba(245, 51, 20, .12);border-radius:3px 12px 12px 12px;padding:9px 13px;max-width:94%;font-size:12.5px;color:#8b8b94;white-space:pre-wrap;word-break:break-word;line-height:1.5}
 .cmsg-sys{color:#aaaaaa;font-size:12px;text-align:center;padding:2px 0;font-style:italic}
 #chat-input-row{display:flex;gap:8px;padding:12px;border-top:1px solid #dcdce0;flex-shrink:0}
-#chat-in{flex:1;background:rgba(255, 255, 255, .04);border:1px solid rgba(245, 51, 20, .25);border-radius:10px;color:#504691;font-family:'Courier New',monospace;font-size:13px;padding:9px 11px;resize:none;min-height:44px;max-height:110px;overflow-y:auto;outline:none}
+#chat-in{flex:1;background:rgba(255, 255, 255, .04);border:1px solid rgba(245, 51, 20, .25);border-radius:10px;color:#8b8b94;font-family:'Courier New',monospace;font-size:13px;padding:9px 11px;resize:none;min-height:44px;max-height:110px;overflow-y:auto;outline:none}
 #chat-in:focus{border-color:#f53314}
 #chat-send{background:linear-gradient(135deg,rgba(245, 32, 20, .25),rgba(245, 101, 20, .2));border:1px solid rgba(245, 51, 20, .5);border-radius:10px;color:#f53314;font-family:'Courier New',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:9px 16px;cursor:pointer;white-space:nowrap;align-self:flex-end}
 #chat-send:hover{background:#dcdce0}
@@ -109,10 +109,10 @@ body>*{position:relative;z-index:1}
 #strategy-content{flex:1;overflow-y:auto;padding:12px 14px;font-size:11.5px}
 .sfield{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 .sfield label{color:#aaaaaa;font-size:10px;text-transform:uppercase;letter-spacing:.05em;width:96px;flex-shrink:0}
-.sfield select,.sfield input[type=text],.sfield input[type=number]{flex:1;background:#f8f6f8;border:1px solid #33333b;border-radius:2px;color:#504691;font-family:'Courier New',monospace;font-size:12px;padding:6px 8px;outline:none;min-width:0}
+.sfield select,.sfield input[type=text],.sfield input[type=number]{flex:1;background:#f8f6f8;border:1px solid #33333b;border-radius:2px;color:#8b8b94;font-family:'Courier New',monospace;font-size:12px;padding:6px 8px;outline:none;min-width:0}
 .sfield select:focus,.sfield input:focus{border-color:#f53314}
 .sfield input[type=checkbox]{accent-color:#f53314}
-#strat-custom-prompt{width:100%;background:#f8f6f8;border:1px solid #33333b;border-radius:4px;color:#504691;font-family:'Courier New',monospace;font-size:12px;padding:8px 10px;resize:vertical;min-height:60px;outline:none;box-sizing:border-box}
+#strat-custom-prompt{width:100%;background:#f8f6f8;border:1px solid #33333b;border-radius:4px;color:#8b8b94;font-family:'Courier New',monospace;font-size:12px;padding:8px 10px;resize:vertical;min-height:60px;outline:none;box-sizing:border-box}
 .sbtn{background:#dfd7d5;border:1px solid #f53314;border-radius:4px;color:#f53314;font-family:'Courier New',monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:7px 14px;cursor:pointer}
 .sbtn:hover{background:#dcdce0}
 .sbtn:disabled{opacity:.4;cursor:default}
@@ -140,7 +140,7 @@ tr:hover td{background:rgba(245, 51, 20, .05)}
 .mkt{display:flex;align-items:center;gap:7px;padding:5px 13px;border:1px solid rgba(245, 51, 20, .14);border-radius:999px;background:rgba(229, 229, 229, .7);font-size:11px;white-space:nowrap}
 .mkt:last-child{margin-left:auto;border:none;background:transparent}
 .mkt-sym{color:#aaaaaa;font-size:10px;letter-spacing:.08em;text-transform:uppercase}
-.mkt-val{color:#504691;font-weight:bold}
+.mkt-val{color:#8b8b94;font-weight:bold}
 .mkt-chg{font-size:10px}
 
 /* risk signals */
@@ -214,9 +214,9 @@ tr:hover td{background:rgba(245, 51, 20, .05)}
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 24px">
     <div>
       <div style="color:#f53314;font-size:9px;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px">Portfolio Rules</div>
-      <div>Core sleeve <span style="color:#504691">(70%)</span>: SPY 40% · QQQ 20% · VEA 15%</div>
-      <div>Rebalance if <span style="color:#504691">&gt;5% off target</span></div>
-      <div>Satellite sleeve <span style="color:#504691">(30%)</span>: active trades, max <span style="color:#504691">10% per position</span></div>
+      <div>Core sleeve <span style="color:#8b8b94">(70%)</span>: SPY 40% · QQQ 20% · VEA 15%</div>
+      <div>Rebalance if <span style="color:#8b8b94">&gt;5% off target</span></div>
+      <div>Satellite sleeve <span style="color:#8b8b94">(30%)</span>: active trades, max <span style="color:#8b8b94">10% per position</span></div>
       <div>Always maintain <span style="color:#10c66d">≥20% cash floor</span></div>
       <div>Stop-loss: cut at <span style="color:#f51414">−15% unrealised P&amp;L</span></div>
       <div>Never chase a position up <span style="color:#f51414">&gt;30% in 2 weeks</span></div>
@@ -286,17 +286,17 @@ tr:hover td{background:rgba(245, 51, 20, .05)}
     <div style="padding:20px 22px;font-size:13px;line-height:1.8;color:#444444">
       <p style="margin-bottom:14px">This is your <span style="color:#f53514">paper trading terminal</span> — a practice account with fake money on the real US market, managed with the help of an AI called Myrmidon. No real dollars are at risk.</p>
       <div style="color:#f53314;font-size:11px;letter-spacing:.1em;margin:16px 0 8px">THE NUMBERS UP TOP</div>
-      <p><span style="color:#504691">Portfolio equity</span> — everything you own, in AUD. <span style="color:#504691">Cash available</span> — uninvested money. <span style="color:#504691">Buying power</span> — what you could spend (includes broker margin, so it can exceed your cash). <span style="color:#504691">30-day return</span> — how the account moved this month.</p>
+      <p><span style="color:#8b8b94">Portfolio equity</span> — everything you own, in AUD. <span style="color:#8b8b94">Cash available</span> — uninvested money. <span style="color:#8b8b94">Buying power</span> — what you could spend (includes broker margin, so it can exceed your cash). <span style="color:#8b8b94">30-day return</span> — how the account moved this month.</p>
       <div style="color:#f53314;font-size:11px;letter-spacing:.1em;margin:16px 0 8px">THE PANELS</div>
-      <p><span style="color:#504691">Core sleeve (left, purple)</span> — the boring long-term base: broad index ETFs like SPY. <span style="color:#10c66d">Alpha sleeve (left, green)</span> — individual stock picks trying to beat the market. <span style="color:#504691">Equity curve (middle)</span> — your account value drawn over the last month; green means up. Below it: trades that executed, and orders still waiting.</p>
+      <p><span style="color:#8b8b94">Core sleeve (left, purple)</span> — the boring long-term base: broad index ETFs like SPY. <span style="color:#10c66d">Alpha sleeve (left, green)</span> — individual stock picks trying to beat the market. <span style="color:#8b8b94">Equity curve (middle)</span> — your account value drawn over the last month; green means up. Below it: trades that executed, and orders still waiting.</p>
       <div style="color:#f53314;font-size:11px;letter-spacing:.1em;margin:16px 0 8px">RISK ROW</div>
       <p>Live warnings. <span style="color:#10c66d">Green</span> = fine, <span style="color:#f56514">orange</span> = watch it, <span style="color:#f51414">red</span> = rule being broken (e.g. a position fell 15% — the stop-loss line).</p>
       <div style="color:#f53314;font-size:11px;letter-spacing:.1em;margin:16px 0 8px">MYRMIDON AI (RIGHT)</div>
-      <p>Chat with your AI trader. Ask anything ("why is ARM down?") or give orders ("sell 5 SPY"). The little badges that appear while it thinks show which live data it's checking. <span style="color:#504691">F9</span> opens the log of every decision it has ever made.</p>
+      <p>Chat with your AI trader. Ask anything ("why is ARM down?") or give orders ("sell 5 SPY"). The little badges that appear while it thinks show which live data it's checking. <span style="color:#8b8b94">F9</span> opens the log of every decision it has ever made.</p>
       <div style="color:#f53314;font-size:11px;letter-spacing:.1em;margin:16px 0 8px">THE STRATEGY BOT</div>
-      <p><span style="color:#504691">F10</span> (or the STRATEGY PAGE link) is where you write a trading strategy in plain english and let Myrmidon run it automatically. Trades it proposes wait 5 minutes so you can cancel — nothing fires instantly unless you switch AUTOPILOT on.</p>
+      <p><span style="color:#8b8b94">F10</span> (or the STRATEGY PAGE link) is where you write a trading strategy in plain english and let Myrmidon run it automatically. Trades it proposes wait 5 minutes so you can cancel — nothing fires instantly unless you switch AUTOPILOT on.</p>
       <div style="color:#f53314;font-size:11px;letter-spacing:.1em;margin:16px 0 8px">KEYS</div>
-      <p><span style="color:#504691">F1</span> this help · <span style="color:#504691">F2</span> refresh data · <span style="color:#504691">F8</span> jump to chat · <span style="color:#504691">F9</span> decision log · <span style="color:#504691">F10</span> strategy bot</p>
+      <p><span style="color:#8b8b94">F1</span> this help · <span style="color:#8b8b94">F2</span> refresh data · <span style="color:#8b8b94">F8</span> jump to chat · <span style="color:#8b8b94">F9</span> decision log · <span style="color:#8b8b94">F10</span> strategy bot</p>
     </div>
   </div>
 </div>
@@ -447,10 +447,10 @@ tr:hover td{background:rgba(245, 51, 20, .05)}
     mktSet('mk-aud','mk-aud-c',macro.audUsd,4,'');
     // VIX color coding
     var vixEl=$('mk-vix');
-    if(macro.vix){var v=macro.vix.price;vixEl.style.color=v>30?'#f51414':v>20?'#f56514':v>15?'#504691':'#10c66d';}
+    if(macro.vix){var v=macro.vix.price;vixEl.style.color=v>30?'#f51414':v>20?'#f56514':v>15?'#8b8b94':'#10c66d';}
     // 10Y color coding
     var t10El=$('mk-10y');
-    if(macro.treasury10y){var t=macro.treasury10y.price;t10El.style.color=t>5.0?'#f51414':t>4.5?'#f56514':'#504691';}
+    if(macro.treasury10y){var t=macro.treasury10y.price;t10El.style.color=t>5.0?'#f51414':t>4.5?'#f56514':'#8b8b94';}
     // Market status
     var now=new Date(),utcH=now.getUTCHours(),utcM=now.getUTCMinutes(),utcMin=utcH*60+utcM;
     var day=now.getUTCDay(); // 0=Sun, 6=Sat
