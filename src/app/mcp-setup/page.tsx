@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getAuthenticatedUser } from "@/lib/auth";
 import { listOAuthGrants } from "@/lib/db";
 import CopyUrl from "./copy-url";
+import ConnectAIVisual from "./connect-ai-visual";
 import styles from "./mcp-setup.module.css";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -136,6 +137,8 @@ export default async function McpSetupPage(props: { searchParams: SearchParams }
         </p>
 
         <CopyUrl url={MCP_URL} />
+
+        <ConnectAIVisual />
 
         <p className={styles.sectionLabel}>Setup</p>
         <h2 className={styles.sectionTitle}>Paste it wherever your assistant keeps connectors</h2>
