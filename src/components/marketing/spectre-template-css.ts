@@ -970,4 +970,19 @@ export const SPECTRE_TEMPLATE_CSS = String.raw`.spectre-page { font-family: 'DM 
 .spectre-page .risk-summary-table thead { color: var(--muted-foreground); }
 .spectre-page .story-risk-table th { color: var(--muted-foreground); }
 .spectre-page .story-risk-table td, .spectre-page .risk-summary-table td { color: var(--foreground); }
+
+/* Showcase-led hero (user request): the dark SPECTRE. band leads as the hero,
+   with the eyebrow, a compact headline and the CTAs beneath it, replacing the
+   big uppercase text hero. The floating nav sits in the light strip above the
+   band (padding-top clears it). */
+.spectre-page .hero-showcase-lead { padding-top: 104px; }
+.spectre-page .hero-showcase-lead .hero-layout { display: block; min-height: 0; padding: 40px 0 4px; text-align: center; }
+.spectre-page .hero-showcase-lead .hero-copy { max-width: 760px; margin: 0 auto; text-align: center; transform: none; opacity: 1; }
+.spectre-page .hero-showcase-lead .hero-copy .eyebrow { justify-content: center; }
+.spectre-page .hero-showcase-lead .hero-copy h1 { font-family: 'Space Grotesk', sans-serif; font-size: clamp(30px, 4vw, 46px); font-weight: 700; text-transform: none; line-height: 1.06; letter-spacing: -0.02em; margin: 16px auto 0; max-width: 720px; color: var(--foreground); -webkit-text-fill-color: var(--foreground); }
+.spectre-page .hero-showcase-lead .hero-copy h1 span { color: var(--landing-brand); -webkit-text-fill-color: var(--landing-brand); }
+.spectre-page .hero-showcase-lead .hero-copy > p:not(.hero-note) { margin: 14px auto 0; max-width: 560px; font-size: 16px; }
+.spectre-page .hero-showcase-lead .hero-copy .hero-actions { justify-content: center; margin-top: 24px; }
+.spectre-page .hero-showcase-lead .hero-copy .hero-note { justify-content: center; margin-top: 14px; }
+@media (max-width: 760px) { .spectre-page .hero-showcase-lead { padding-top: 88px; } .spectre-page .hero-showcase-lead .hero-copy h1 { font-size: 30px; } .spectre-page .hero-showcase-lead .hero-layout { padding: 30px 0 4px; } }
 `;

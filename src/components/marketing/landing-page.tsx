@@ -640,28 +640,7 @@ export default function LandingPage({
           </nav>
         </div>
 
-        <header ref={heroRef} className="hero-intro cinematic-hero">
-          <div className="spectre-container hero-layout">
-            <div className="hero-copy">
-              <span className="eyebrow"><Plug />The connector for your AI · Australia</span>
-              <h1>Your AI.<br />Your whole portfolio.<br /><span>One connection.</span></h1>
-              <p>One link gives your AI your real holdings, the companies inside your funds, and risk numbers that are actually right.</p>
-              <div className="hero-connector" aria-label="How SPECTRE connects">
-                <div className="hc-col"><small>Your AI</small><span>Claude</span><span>ChatGPT</span><span>Cursor</span><span>Ollama</span></div>
-                <div className="hc-line"><i /><em>MCP</em></div>
-                <div className="hc-hub"><strong>SPECTRE<span className="brand-dot">.</span></strong><small>10 tools</small></div>
-                <div className="hc-line"><i /><em>read-only</em></div>
-                <div className="hc-col"><small>Your money</small><span>Broker</span><span>Super</span><span>Crypto & bullion</span><span>Fund filings</span></div>
-              </div>
-              <div className="hero-mobile-connector"><span>Claude + ChatGPT</span><ArrowRight /><strong>SPECTRE</strong><ArrowRight /><span>Your portfolio</span></div>
-              <div className="hero-actions">
-                <Link href={REGISTER} className="cta">Get Started Free <ArrowRight /></Link>
-                <Link href={DOWNLOAD} className="cta cta-app"><Download />Get the app</Link>
-                <Link href={DEMO} className="cta">Explore Demo</Link>
-              </div>
-              <p className="hero-note"><Check />Read-only access · No card required</p>
-            </div>
-          </div>
+        <header ref={heroRef} className="hero-intro cinematic-hero hero-showcase-lead">
           <div className="hero-showcase">
             <div className="hero-showcase-grid" aria-hidden="true" />
             <div className="hero-showcase-top"><span>SPECTRE / PORTFOLIO INTELLIGENCE</span><span>AUSTRALIA · 2026</span></div>
@@ -681,6 +660,19 @@ export default function LandingPage({
               <div className="hero-float-footer"><span><Lock />Read-only AI access</span><span>10 tools</span></div>
             </div>
             <div className="hero-showcase-bottom"><span>REAL HOLDINGS</span><span>FUND LOOK-THROUGH</span><span>QUANT RISK</span><span>READ-ONLY AI</span></div>
+          </div>
+          <div className="spectre-container hero-layout">
+            <div className="hero-copy">
+              <span className="eyebrow"><Plug />The connector for your AI · Australia</span>
+              <h1>Your AI. Your whole portfolio. <span>One connection.</span></h1>
+              <p>One link gives your AI your real holdings, the companies inside your funds, and risk numbers that are actually right.</p>
+              <div className="hero-actions">
+                <Link href={REGISTER} className="cta">Get Started Free <ArrowRight /></Link>
+                <Link href={DOWNLOAD} className="cta cta-app"><Download />Get the app</Link>
+                <Link href={DEMO} className="cta">Explore Demo</Link>
+              </div>
+              <p className="hero-note"><Check />Read-only access · No card required</p>
+            </div>
           </div>
           <div className="spectre-container hero-data-dock"><HeroCharts /></div>
         </header>
