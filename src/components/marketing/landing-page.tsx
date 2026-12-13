@@ -590,13 +590,29 @@ export default function LandingPage({
   checkoutPlan?: CheckoutPlan;
 }) {
   const [open, setOpen] = useState(0);
+  const [redirecting, setRedirecting] = useState(false);
   useScrollReveal();
+  useEffect(() => {
+    // The installed app (home-screen PWA) opens straight into the product, never
+    // the marketing landing page. /dashboard routes to sign-in when logged out.
+    const standalone =
+      (typeof window !== "undefined" && window.matchMedia?.("(display-mode: standalone)").matches) ||
+      (typeof navigator !== "undefined" && (navigator as Navigator & { standalone?: boolean }).standalone === true);
+    if (standalone) {
+      setRedirecting(true);
+      window.location.replace("/dashboard");
+    }
+  }, []);
   const checkoutMessage =
     checkoutState === "success"
       ? `${checkoutPlan === "pro" ? "Pro" : "Plus"} plan checkout complete. Your subscription will activate shortly.`
       : checkoutState === "cancelled"
         ? "Stripe checkout was cancelled."
         : null;
+  if (redirecting) {
+    // Blank shell while the installed app jumps into the product (no landing flash).
+    return <main className="spectre-page" style={{ minHeight: "100vh" }} aria-hidden="true" />;
+  }
   return (
     <>
       <link rel="preconnect" href="https://fonts.googleapis.com" />

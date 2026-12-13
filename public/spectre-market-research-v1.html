@@ -401,7 +401,7 @@ h3 { font-size: 1.15rem; }
   font-size: 0.66rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #9110c6;
+  color: #d92712;
 }
 
 .hero-kicker::before {
@@ -419,7 +419,7 @@ h3 { font-size: 1.15rem; }
   font-weight: 800;
   letter-spacing: -0.05em;
   line-height: 0.96;
-  color: #c610c6;
+  color: #d92712;
   text-shadow:
     0 0 22px rgba(245, 57, 20, 0.18),
     0 0 40px rgba(245, 46, 20, 0.08);
@@ -1691,7 +1691,7 @@ h3 { font-size: 1.15rem; }
 .demo-preview-banner-copy{
   font-size:.82rem;
   line-height:1.6;
-  color:rgba(59, 16, 198, .84);
+  color:rgba(217, 39, 18, .84);
 }
 .demo-preview-locked .research-tab-nav .rtab{
   opacity:.65;
@@ -1760,7 +1760,7 @@ h3 { font-size: 1.15rem; }
   font-size: 0.7rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: rgba(63, 16, 198, 0.78);
+  color: rgba(217, 39, 18, 0.78);
 }
 
 .workspace-strip-sep { color: rgba(255, 255, 255, .2); }
@@ -1774,7 +1774,7 @@ h3 { font-size: 1.15rem; }
   border-radius: 8px;
   border: 1px solid rgba(245, 51, 20, .4);
   background: rgba(245, 51, 20, .14);
-  color: #8910c6;
+  color: #d92712;
   box-shadow: 0 0 0 1px rgba(255, 255, 255, .03) inset;
 }
 
@@ -1787,7 +1787,7 @@ h3 { font-size: 1.15rem; }
   font-weight: 800;
   line-height: 0.94;
   letter-spacing: -0.06em;
-  color: #5b10c6;
+  color: #d92712;
   text-shadow: 0 0 28px rgba(245, 57, 20, .14);
 }
 
@@ -1803,7 +1803,7 @@ h3 { font-size: 1.15rem; }
   margin-top: 18px;
   font-size: 1.02rem;
   line-height: 1.7;
-  color: #57498d;
+  color: #5c5c66;
 }
 
 .workspace-meta-card {
@@ -1840,7 +1840,7 @@ h3 { font-size: 1.15rem; }
   font-size: 0.62rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: rgba(63, 16, 198, 0.72);
+  color: rgba(217, 39, 18, 0.72);
 }
 
 .workspace-meta-badge {
@@ -2584,7 +2584,7 @@ h3 { font-size: 1.15rem; }
   background: rgba(255, 255, 255, .06);
 }
 .rtab.active {
-  color: #4710c6;
+  color: #d92712;
   background: linear-gradient(135deg, rgba(245, 51, 20, .35) 0%, rgba(245, 51, 20, .18) 100%);
   box-shadow: 0 1px 2px rgba(255, 255, 255, 0.04);
   border: none;
@@ -3194,7 +3194,7 @@ html.starter-mode .hero-lock-wrap       { display: none !important; }
   background:none;
   border:none;
   cursor:pointer;
-  color:rgba(80, 61, 153, .42);
+  color:rgba(90, 90, 102, .55);
   font-family:var(--font-mono);
   font-size:.5rem;
   letter-spacing:.13em;
@@ -7721,6 +7721,8 @@ function _demoSnapshot(url) {
 })();
 </script>
 <style id="spectre-mobile-fixes">
+/* Keep the nav brand on-brand (never the UA default link blue). */
+.logo, .brand-text, .brand-mark { color: #d92712; }
 /* Mobile fit fixes (phones). Keep in one authoritative block so it wins over
    the scattered per-breakpoint rules above. */
 @media (max-width: 600px) {
