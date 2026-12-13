@@ -931,18 +931,23 @@ export const SPECTRE_TEMPLATE_CSS = String.raw`.spectre-page { font-family: 'DM 
 @media (min-width:1600px) { .cinematic-hero h1 { font-size: 88px; } }
 
 
-/* ───────────────────────────────────────────────────────────────────────────
+/* ---------------------------------------------------------------------------
    Next.js port additions (not in the original Lovable export):
    - --primary-foreground: the original inherited this from a global theme file
      not ported here; white is correct for the red/ink CTA faces that use it.
    - .hc-hub text: its background is near-white in the light editorial theme,
-     so inherited white text would be invisible — pin it to the ink foreground.
+     so inherited white text would be invisible -- pin it to the ink foreground.
    - .cta-outline / .btn-sm: the design used shadcn <Button variant=outline
      size=sm>, which is not ported; these reproduce that look on plain links.
    - download CTAs (.cta-app, .nav-download): the export shipped no download
      button; the live site needs one.
    - .checkout-banner: Stripe return state.
-   ─────────────────────────────────────────────────────────────────────────── */
+   - TABLE RESET: the app shell (globals.css) carries unscoped dashboard table
+     rules -- table{min-width:900px}, th{red, uppercase, grey, sticky}, row
+     striping/hover -- that leak into every landing-page table, forcing them
+     wider than their card (values pushed off-screen) and recolouring headers.
+     Neutralise them here, then restore each template table's own intent.
+   --------------------------------------------------------------------------- */
 .spectre-page { --primary-foreground: oklch(0.985 0 0); }
 .spectre-page .hc-hub { color: var(--foreground); }
 .spectre-page .hc-hub small { color: var(--muted-foreground); }
@@ -957,4 +962,12 @@ export const SPECTRE_TEMPLATE_CSS = String.raw`.spectre-page { font-family: 'DM 
 .spectre-page .nav-links a.nav-download:hover { color: var(--primary); }
 .spectre-page .checkout-banner { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 13px 18px; font-size: 13px; font-weight: 600; background: color-mix(in oklab, var(--landing-action) 10%, var(--card)); color: var(--landing-ink); border-bottom: 1px solid var(--landing-rule); }
 .spectre-page .checkout-banner.cancelled { background: color-mix(in oklab, var(--muted-foreground) 12%, var(--card)); }
+.spectre-page table { min-width: 0; }
+.spectre-page th, .spectre-page td { text-transform: none; letter-spacing: normal; background: transparent; position: static; z-index: auto; }
+.spectre-page tr:hover td, .spectre-page tr:nth-child(even) td { background: transparent; }
+.spectre-page th { color: var(--muted-foreground); }
+.spectre-page td { color: var(--foreground); }
+.spectre-page .risk-summary-table thead { color: var(--muted-foreground); }
+.spectre-page .story-risk-table th { color: var(--muted-foreground); }
+.spectre-page .story-risk-table td, .spectre-page .risk-summary-table td { color: var(--foreground); }
 `;
