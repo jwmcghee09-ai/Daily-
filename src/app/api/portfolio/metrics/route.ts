@@ -70,12 +70,16 @@ export async function GET(request: NextRequest) {
   const state = readPortfolioState(actor.userId);
 
   if (!state.holdings.length) {
+    // 200 with an empty flag, not 404: a brand-new account with nothing imported
+    // yet is a normal empty state, not an error. Returning 404 made every new
+    // user's dashboard log a failed request in the console. Consumers key off
+    // `empty`.
     return NextResponse.json(
       {
+        empty: true,
         error: "No portfolio imported yet — import a holdings file on spectre-assets.com first.",
         holdingCount: 0,
       },
-      { status: 404 },
     );
   }
 

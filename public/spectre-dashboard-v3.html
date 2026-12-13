@@ -7026,7 +7026,7 @@ tbody tr:hover{ background:rgba(245, 32, 20, .04) !important }
     fetch(api("/api/portfolio/metrics"), { cache: "no-store" })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) {
-        if (!d) return;
+        if (!d || d.empty) return;
         render(d);
         /*
          * Hand it to the main render too.
