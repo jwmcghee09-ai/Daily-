@@ -60,8 +60,8 @@ export default function InstallButton() {
       nav.standalone === true;
 
     const manual = () => {
-      if (isSafari) return "In Safari on Mac: open File → “Add to Dock” (macOS 14+).";
-      if (isFirefox) return "Firefox can’t install web apps on desktop — open SPECTRE in Chrome, Edge or Safari to install, or just use it in the browser.";
+      if (isSafari) return "In Safari on Mac: File → “Add to Dock”.";
+      if (isFirefox) return "Open SPECTRE in Chrome, Edge or Safari to install — or just use it right here.";
       return "Click the install icon in your browser’s address bar, or the ⋮ menu → “Install SPECTRE”.";
     };
     manualRef.current = manual;
@@ -129,24 +129,17 @@ export default function InstallButton() {
           <ArrowGlyph />
           <span>Open SPECTRE</span>
         </a>
-        <p className="dl-hint">
-          Opens instantly in your browser — nothing to download, the full app, your account.
-          iPhone can’t one-tap install a web app, so to keep it as a home-screen icon:
-        </p>
         <button type="button" className="dl-btn dl-btn-outline dl-ios-a2hs" onClick={() => setShowSteps((v) => !v)} aria-expanded={showSteps}>
           <ShareGlyph />
           <span>Add to Home Screen</span>
         </button>
         {showSteps && (
           <ol className="dl-ios-steps">
-            <li>Tap the <ShareGlyph /> <b>Share</b> button in Safari’s toolbar (bottom of the screen).</li>
-            <li>Scroll down and choose <b>Add to Home Screen</b>.</li>
-            <li>Tap <b>Add</b> — SPECTRE lands on your home screen and opens full-screen, like an app.</li>
+            <li>Tap the <ShareGlyph /> <b>Share</b> button in Safari’s toolbar.</li>
+            <li>Choose <b>Add to Home Screen</b>.</li>
+            <li>Tap <b>Add</b>.</li>
           </ol>
         )}
-        <p className="dl-hint dl-ios-note">
-          Not in Safari? Open <b>spectre-assets.com</b> in <b>Safari</b> — Add to Home Screen is in its Share menu.
-        </p>
       </>
     );
   }

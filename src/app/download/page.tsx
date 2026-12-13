@@ -63,7 +63,6 @@ const CSS = `
 .dl-ios-steps li b{color:var(--text);font-weight:600}
 .dl-ios-steps li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-1px;width:23px;height:23px;border-radius:50%;background:var(--text);color:#fff;font-size:12px;font-weight:600;display:grid;place-items:center}
 .dl-ios-steps svg{width:15px;height:15px;vertical-align:-3px;color:var(--text)}
-.dl-ios-note{opacity:.9}
 .dl-ios-a2hs{margin-top:14px;height:50px;font-size:15px}
 @media (max-width:520px){.dl-btn{width:100%}}
 `;

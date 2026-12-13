@@ -52,8 +52,6 @@ export default function DownloadButtons({ nativeOnly = false }: { nativeOnly?: b
     if (nativeOnly) {
       return (
         <p className="dl-firstrun">
-          Native installers (.dmg / .exe) are for Mac and Windows. On a phone or tablet, use the web
-          app above — it adds to your home screen and opens full-screen, no app store needed.
           Desktop installers are on <a href={RELEASES} target="_blank" rel="noreferrer">the releases page</a>.
         </p>
       );
@@ -61,11 +59,6 @@ export default function DownloadButtons({ nativeOnly = false }: { nativeOnly?: b
     return (
       <div className="dl-cta">
         <InstallButton />
-        <p className="dl-firstrun">
-          On a phone or tablet, SPECTRE adds to your home screen and opens
-          full-screen — no app store needed. Desktop installers are on
-          <a href={RELEASES} target="_blank" rel="noreferrer"> the releases page</a>.
-        </p>
       </div>
     );
   }
