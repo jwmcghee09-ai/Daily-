@@ -11,6 +11,7 @@ export default async function PrivacyPage() {
 
   return (
     <main style={{ maxWidth: 840, margin: "0 auto", padding: "64px 24px 80px", lineHeight: 1.7 }}>
+      <style>{"main a{color:#d92712;text-decoration:none}main a:hover{text-decoration:underline}"}</style>
       <p style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 28 }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/spectre-mark.svg" alt="" aria-hidden="true" width={26} height={26} style={{ display: "block" }} />
