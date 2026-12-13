@@ -548,6 +548,27 @@ function initSchema(db: DatabaseSync): void {
     );
 
     CREATE INDEX IF NOT EXISTS idx_price_dip_alerts_user_id ON price_dip_alerts (user_id);
+
+    /*
+     * Property and other illiquid, manually-valued assets. These are kept in
+     * their own table, NOT in holdings, on purpose: they feed the net-worth
+     * view only and never the tradeable-portfolio risk engine (VaR, beta,
+     * concentration), which is built for daily-priced, tradeable positions.
+     */
+    CREATE TABLE IF NOT EXISTS other_assets (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL,
+      kind TEXT NOT NULL DEFAULT 'property',
+      label TEXT NOT NULL,
+      value REAL NOT NULL,
+      cost_base REAL NOT NULL DEFAULT 0,
+      note TEXT NOT NULL DEFAULT '',
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      FOREIGN KEY(user_id) REFERENCES users(id)
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_other_assets_user_id ON other_assets (user_id);
   `);
 
   // Added after fund_compositions shipped; an existing database needs them or
@@ -4214,6 +4235,123 @@ export function markPriceDipAlertTriggered(userId: string, ticker: string, trigg
     SET last_triggered_at = ?, updated_at = ?
     WHERE user_id = ? AND ticker = ?
   `).run(triggeredAtIso, new Date().toISOString(), userId, normalizedTicker);
+}
+
+// ── Property & other manually-valued assets (net-worth layer, not holdings) ──
+
+export interface OtherAsset {
+  id: string;
+  kind: string;
+  label: string;
+  value: number;
+  costBase: number;
+  note: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+interface OtherAssetRow {
+  id: string;
+  kind: string;
+  label: string;
+  value: number;
+  cost_base: number;
+  note: string;
+  created_at: string;
+  updated_at: string;
+}
+
+function toOtherAsset(row: OtherAssetRow): OtherAsset {
+  return {
+    id: row.id,
+    kind: row.kind,
+    label: row.label,
+    value: row.value,
+    costBase: row.cost_base,
+    note: row.note,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
+}
+
+export function readOtherAssets(userId: string): OtherAsset[] {
+  const db = getDb();
+  const rows = db
+    .prepare(`
+      SELECT id, kind, label, value, cost_base, note, created_at, updated_at
+      FROM other_assets
+      WHERE user_id = ?
+      ORDER BY value DESC, created_at ASC
+    `)
+    .all(userId) as OtherAssetRow[];
+  return rows.map(toOtherAsset);
+}
+
+export function otherAssetsTotal(userId: string): number {
+  const db = getDb();
+  const row = db
+    .prepare("SELECT COALESCE(SUM(value), 0) AS total FROM other_assets WHERE user_id = ?")
+    .get(userId) as { total: number } | undefined;
+  return row?.total ?? 0;
+}
+
+export interface OtherAssetInput {
+  id?: string;
+  kind?: string;
+  label: string;
+  value: number;
+  costBase?: number;
+  note?: string;
+}
+
+export function upsertOtherAsset(userId: string, input: OtherAssetInput): OtherAsset {
+  const db = getDb();
+  const label = (input.label ?? "").toString().trim().slice(0, 120);
+  if (!label) {
+    throw new Error("A label is required.");
+  }
+  const value = sanitizeNumber(input.value, Number.NaN);
+  if (!Number.isFinite(value) || value < 0) {
+    throw new Error("Value must be a positive number.");
+  }
+  const costBaseRaw = input.costBase == null ? 0 : sanitizeNumber(input.costBase, 0);
+  const costBase = Number.isFinite(costBaseRaw) && costBaseRaw >= 0 ? costBaseRaw : 0;
+  const kind = (input.kind ?? "property").toString().trim().slice(0, 32) || "property";
+  const note = (input.note ?? "").toString().trim().slice(0, 300);
+  const nowIso = new Date().toISOString();
+
+  const existing = input.id
+    ? (db.prepare("SELECT * FROM other_assets WHERE id = ? AND user_id = ? LIMIT 1").get(input.id, userId) as OtherAssetRow | undefined)
+    : undefined;
+
+  const id = existing?.id ?? crypto.randomUUID();
+  const createdAt = existing?.created_at ?? nowIso;
+
+  db.prepare(`
+    INSERT INTO other_assets (id, user_id, kind, label, value, cost_base, note, created_at, updated_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT(id) DO UPDATE SET
+      kind = excluded.kind,
+      label = excluded.label,
+      value = excluded.value,
+      cost_base = excluded.cost_base,
+      note = excluded.note,
+      updated_at = excluded.updated_at
+  `).run(id, userId, kind, label, value, costBase, note, createdAt, nowIso);
+
+  const row = db
+    .prepare("SELECT id, kind, label, value, cost_base, note, created_at, updated_at FROM other_assets WHERE id = ? AND user_id = ? LIMIT 1")
+    .get(id, userId) as OtherAssetRow | undefined;
+  if (!row) {
+    throw new Error("Failed to save asset.");
+  }
+  return toOtherAsset(row);
+}
+
+export function deleteOtherAsset(userId: string, id: string): void {
+  const db = getDb();
+  if (!id) return;
+  db.prepare("DELETE FROM other_assets WHERE user_id = ? AND id = ?").run(userId, id);
 }
 
 export function isFoundingFreeAccess(): boolean {

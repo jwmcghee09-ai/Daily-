@@ -314,6 +314,30 @@ nav{position:fixed;top:0;left:0;right:0;z-index:900;height:60px;background:rgba(
           </div>
         </div>
       </article>
+      <article class="settings-card">
+        <div class="settings-title">Property &amp; other assets</div>
+        <p class="settings-note">Add property or other assets you value yourself. They count towards your net worth, but stay separate from your tradeable portfolio and its risk analytics.</p>
+        <div class="settings-rows" style="margin-top:.7rem">
+          <div class="settings-row"><span>Tradeable portfolio</span><strong id="nw-portfolio">—</strong></div>
+          <div class="settings-row"><span>Property &amp; other assets</span><strong id="nw-property">—</strong></div>
+          <div class="settings-row"><span>Net worth</span><strong id="nw-total">—</strong></div>
+        </div>
+        <div id="nw-list" style="margin-top:.8rem;display:grid;gap:.5rem"></div>
+        <form id="nw-form" style="margin-top:.9rem;display:grid;gap:.55rem">
+          <input class="modal-input" id="nw-label" type="text" placeholder="e.g. Home — 12 Smith St, Bondi" maxlength="120" autocomplete="off"
+            style="font-size:.78rem;padding:.55rem .65rem;background:rgba(8,5,16,.56);border:1px solid var(--border2);border-radius:7px;color:var(--text);outline:none" />
+          <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+            <input class="modal-input" id="nw-value" type="number" inputmode="decimal" min="0" step="1000" placeholder="Current value (AUD)"
+              style="flex:1;min-width:150px;font-size:.78rem;padding:.55rem .65rem;background:rgba(8,5,16,.56);border:1px solid var(--border2);border-radius:7px;color:var(--text);outline:none" />
+            <input class="modal-input" id="nw-cost" type="number" inputmode="decimal" min="0" step="1000" placeholder="Purchase price (optional)"
+              style="flex:1;min-width:150px;font-size:.78rem;padding:.55rem .65rem;background:rgba(8,5,16,.56);border:1px solid var(--border2);border-radius:7px;color:var(--text);outline:none" />
+          </div>
+          <div class="settings-actions" style="margin-top:.2rem;align-items:center;gap:.7rem">
+            <button class="btn-primary" type="submit" id="nw-add-btn">Add property</button>
+            <span class="settings-note" id="nw-msg" style="margin:0"></span>
+          </div>
+        </form>
+      </article>
       <article class="settings-card settings-card--danger">
         <div class="settings-title settings-title--danger">Danger Zone</div>
         <p class="settings-note">Permanently cancel your subscription and delete your account. All data — holdings, snapshots, alerts, and billing — will be removed and cannot be recovered.</p>
@@ -959,6 +983,66 @@ nav{position:fixed;top:0;left:0;right:0;z-index:900;height:60px;background:rgba(
     }
   }
 
+  function nwMoney(n) { n = Number(n) || 0; return "$" + Math.round(n).toLocaleString("en-AU"); }
+  function nwEsc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+  function renderNetWorth(d) {
+    const pEl = document.getElementById("nw-portfolio");
+    const prEl = document.getElementById("nw-property");
+    const tEl = document.getElementById("nw-total");
+    const list = document.getElementById("nw-list");
+    if (!pEl || !list) return;
+    pEl.textContent = nwMoney(d.portfolioTotal);
+    prEl.textContent = nwMoney(d.propertyTotal);
+    tEl.textContent = nwMoney(d.netWorth);
+    const assets = Array.isArray(d.assets) ? d.assets : [];
+    if (!assets.length) {
+      list.innerHTML = '<p class="settings-note" style="margin:0">No property added yet.</p>';
+      return;
+    }
+    list.innerHTML = assets.map((a) => {
+      const sub = a.costBase > 0 ? " · cost " + nwMoney(a.costBase) : "";
+      return '<div class="settings-row"><span>' + nwEsc(a.label)
+        + '<br><small style="color:var(--muted,#8b8b94)">' + nwMoney(a.value) + sub + "</small></span>"
+        + '<button class="btn-ghost nw-del" data-id="' + nwEsc(a.id) + '" style="padding:.3rem .65rem;font-size:.74rem">Remove</button></div>';
+    }).join("");
+    list.querySelectorAll(".nw-del").forEach((btn) => btn.addEventListener("click", () => deleteNetWorthAsset(btn.dataset.id)));
+  }
+  async function loadNetWorth() {
+    try { renderNetWorth(await apiJson("/api/networth")); } catch (_) { /* 401 handled by apiJson */ }
+  }
+  async function deleteNetWorthAsset(id) {
+    if (!id) return;
+    try { renderNetWorth(await apiJson("/api/networth?id=" + encodeURIComponent(id), { method: "DELETE" })); } catch (_) { /* ignore */ }
+  }
+  function bindNetWorthEvents() {
+    const form = document.getElementById("nw-form");
+    if (!form) return;
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const label = document.getElementById("nw-label").value.trim();
+      const value = document.getElementById("nw-value").value;
+      const cost = document.getElementById("nw-cost").value;
+      const msg = document.getElementById("nw-msg");
+      if (!label || value === "" || Number(value) < 0) { msg.textContent = "Add a name and a valid value."; return; }
+      const btn = document.getElementById("nw-add-btn");
+      btn.disabled = true; msg.textContent = "Saving...";
+      try {
+        const d = await apiJson("/api/networth", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ label, value: Number(value), costBase: cost ? Number(cost) : 0 }),
+        });
+        renderNetWorth(d);
+        document.getElementById("nw-label").value = "";
+        document.getElementById("nw-value").value = "";
+        document.getElementById("nw-cost").value = "";
+        msg.textContent = "Added.";
+      } catch (err) {
+        msg.textContent = (err && err.message) ? err.message : "Could not save.";
+      } finally { btn.disabled = false; }
+    });
+  }
+
   async function boot() {
     state.demoMode = isDemoMode();
     state.redirecting = false;
@@ -968,10 +1052,12 @@ nav{position:fixed;top:0;left:0;right:0;z-index:900;height:60px;background:rgba(
     }, 8000);
     bindEvents();
     bindTotpEvents();
+    bindNetWorthEvents();
     applyModeChrome();
     try {
       await loadSession();
       await refreshTotpStatus();
+      if (!state.demoMode) { await loadNetWorth(); }
     } catch (error) {
       showToast(error instanceof Error ? error.message : "Failed to load settings.", "error");
     } finally {
