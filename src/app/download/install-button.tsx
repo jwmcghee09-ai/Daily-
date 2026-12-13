@@ -8,25 +8,40 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 }
 
+// The iOS Safari "Share" glyph (a box with an up arrow) — the button people
+// actually have to tap, since iOS has no programmatic install.
+function ShareGlyph() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 16V4" />
+      <polyline points="8 8 12 4 16 8" />
+      <path d="M6 12H5a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5a2 2 0 0 0-2-2h-1" />
+    </svg>
+  );
+}
+
 export default function InstallButton() {
   const deferred = useRef<BeforeInstallPromptEvent | null>(null);
   const manualRef = useRef<() => string>(() => "");
   const [label, setLabel] = useState("Install the app");
   const [hint, setHint] = useState("");
   const [installed, setInstalled] = useState(false);
+  const [isIOS, setIsIOS] = useState(false);
+  const [showSteps, setShowSteps] = useState(false);
 
   useEffect(() => {
     const ua = navigator.userAgent || "";
-    const isiOS = /iPhone|iPad|iPod/i.test(ua);
+    const nav = navigator as Navigator & { standalone?: boolean; maxTouchPoints?: number };
+    // iPhone/iPad, including iPadOS which reports itself as a Mac with touch.
+    const isiOS = /iPhone|iPad|iPod/i.test(ua) || (/Mac/i.test(ua) && (nav.maxTouchPoints ?? 0) > 1);
     const isSafari = /^((?!chrome|android|crios|fxios|edg).)*safari/i.test(ua);
     const isFirefox = /firefox|fxios/i.test(ua);
-    const nav = navigator as Navigator & { standalone?: boolean };
     const standalone =
       (typeof window.matchMedia === "function" && window.matchMedia("(display-mode: standalone)").matches) ||
       nav.standalone === true;
 
     const manual = () => {
-      if (isiOS) return "On iPhone/iPad: tap the Share button, then “Add to Home Screen”.";
+      if (isiOS) return "On iPhone & iPad there’s no app store — tap “Add to Home Screen” for the steps.";
       if (isSafari) return "In Safari on Mac: open File → “Add to Dock” (macOS 14+).";
       if (isFirefox) return "Firefox can’t install web apps on desktop — open SPECTRE in Chrome, Edge or Safari to install, or just use it in the browser.";
       return "Click the install icon in your browser’s address bar, or the ⋮ menu → “Install SPECTRE”.";
@@ -36,7 +51,7 @@ export default function InstallButton() {
     const onBIP = (e: Event) => {
       e.preventDefault();
       deferred.current = e as BeforeInstallPromptEvent;
-      setHint("One click — ready to install.");
+      setHint("One tap — ready to install.");
     };
     const onInstalled = () => {
       setLabel("Installed ✓");
@@ -54,6 +69,10 @@ export default function InstallButton() {
         setInstalled(true);
         setLabel("Already installed ✓");
         setHint("You’re running the installed app.");
+      } else if (isiOS) {
+        setIsIOS(true);
+        setLabel("Add to Home Screen");
+        setHint(manual());
       } else {
         setHint(manual());
       }
@@ -68,6 +87,7 @@ export default function InstallButton() {
 
   const onClick = async () => {
     if (deferred.current) {
+      // Chromium: real one-tap install prompt.
       deferred.current.prompt();
       try {
         const choice = await deferred.current.userChoice;
@@ -77,6 +97,9 @@ export default function InstallButton() {
         /* user dismissed */
       }
       deferred.current = null;
+    } else if (isIOS) {
+      // iOS has no install API — reveal the Add-to-Home-Screen steps instead.
+      setShowSteps((v) => !v);
     } else {
       setHint(manualRef.current());
     }
@@ -84,15 +107,32 @@ export default function InstallButton() {
 
   return (
     <>
-      <button type="button" className="dl-btn" onClick={onClick} disabled={installed}>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-          <polyline points="7 10 12 15 17 10" />
-          <line x1="12" y1="15" x2="12" y2="3" />
-        </svg>
+      <button type="button" className="dl-btn" onClick={onClick} disabled={installed} aria-expanded={isIOS ? showSteps : undefined}>
+        {isIOS ? <ShareGlyph /> : (
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+        )}
         <span>{label}</span>
       </button>
-      <p className="dl-hint">{hint}</p>
+
+      {isIOS && showSteps ? (
+        <ol className="dl-ios-steps">
+          <li>Tap the <ShareGlyph /> <b>Share</b> button in Safari’s toolbar (bottom of the screen).</li>
+          <li>Scroll down and choose <b>Add to Home Screen</b>.</li>
+          <li>Tap <b>Add</b> — SPECTRE lands on your home screen and opens full-screen, like an app.</li>
+        </ol>
+      ) : (
+        <p className="dl-hint">{hint}</p>
+      )}
+
+      {isIOS && (
+        <p className="dl-hint dl-ios-note">
+          In Chrome or another app? Open <b>spectre-assets.com</b> in <b>Safari</b> first — Add to Home Screen lives in its Share menu.
+        </p>
+      )}
     </>
   );
 }

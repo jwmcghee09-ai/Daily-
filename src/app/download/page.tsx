@@ -58,6 +58,12 @@ const CSS = `
 .dl-native summary::-webkit-details-marker{display:none}
 .dl-native summary:hover{color:var(--text)}
 .dl-native-body{margin-top:22px}
+.dl-ios-steps{margin:16px auto 0;max-width:430px;text-align:left;display:grid;gap:13px;padding:18px 20px;border:1px solid var(--border);border-radius:12px;background:#fafafb;counter-reset:step;list-style:none}
+.dl-ios-steps li{position:relative;padding-left:36px;font-size:14px;line-height:1.55;color:var(--muted)}
+.dl-ios-steps li b{color:var(--text);font-weight:600}
+.dl-ios-steps li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-1px;width:23px;height:23px;border-radius:50%;background:var(--text);color:#fff;font-size:12px;font-weight:600;display:grid;place-items:center}
+.dl-ios-steps svg{width:15px;height:15px;vertical-align:-3px;color:var(--text)}
+.dl-ios-note{opacity:.9}
 @media (max-width:520px){.dl-btn{width:100%}}
 `;
 
@@ -81,9 +87,9 @@ export default function DownloadPage() {
         <div className="dl-kicker">The SPECTRE app</div>
         <h1 className="dl-title">Get <span>SPECTRE</span>.</h1>
         <p className="dl-sub">
-          The easiest way: install straight from your browser in one click. Your whole
-          portfolio-intelligence workspace in its own window, on your dock or taskbar — same account,
-          same everything.
+          The easiest way: install straight from your browser — no app store. Your whole
+          portfolio-intelligence workspace in its own window, on your dock, taskbar or home screen —
+          same account, same everything.
         </p>
 
         <div className="dl-cta">
