@@ -98,8 +98,8 @@ nav{position:fixed;top:0;left:0;right:0;z-index:900;background:rgba(18, 18, 22, 
 .nav-right{display:flex;align-items:center;gap:.65rem;position:relative;flex-shrink:0;justify-self:end}
 .nav-user{font-family:var(--mono);font-size:.54rem;letter-spacing:.1em;color:rgba(121, 113, 105, .65);text-transform:uppercase}
 body.has-onboard .hero{padding-top:1.5rem}
-.onboard.show{margin-top:100px}
-@media(max-width:760px){.onboard.show{margin-top:114px}}
+.onboard.show{margin-top:1.4rem}
+@media(max-width:760px){.onboard.show{margin-top:1.1rem}}
 .onboard{display:none;margin:0 0 1.6rem;padding:1.3rem 1.5rem;border:1px solid rgba(245, 32, 20, .22);border-radius:14px;background:linear-gradient(180deg,rgba(245, 32, 20, .07),rgba(245, 32, 20, .02))}
 .onboard.show{display:block}
 .onboard-head{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem}
@@ -215,7 +215,7 @@ body.has-onboard .hero{padding-top:1.5rem}
 .nav-ticker-chg.neg{color:var(--danger)}
 
 /* ── HERO HEADER ── */
-.hero{padding:100px 0 3.5rem;display:grid;grid-template-columns:minmax(0,1fr) 480px;gap:4rem;align-items:center;position:relative;z-index:2}
+.hero{padding:1.8rem 0 3.5rem;display:grid;grid-template-columns:minmax(0,1fr) 480px;gap:4rem;align-items:center;position:relative;z-index:2}
 .hero-left{max-width:780px;padding-top:1.25rem}
 .hero-gl{display:none}
 .hero-glow{position:absolute;top:-180px;left:-120px;width:800px;height:700px;pointer-events:none;background:radial-gradient(ellipse,rgba(217, 39, 18, .16) 0%,rgba(80, 20, 140, .05) 45%,transparent 70%);z-index:1}
@@ -472,6 +472,20 @@ body.has-onboard .hero{padding-top:1.5rem}
 
 /* DIVIDER */
 .divider{display:none}
+/* Quant sub-tabs: group the dashboard sections so you see one focused view at a
+   time instead of one endless scroll. The filter only ADDS hiding for the
+   inactive sub-tab (via !important), so it composes with the existing
+   plan-gated/empty-state inline display logic rather than fighting it. */
+.subtab-wrap{position:sticky;top:var(--nav-h,92px);margin-top:var(--nav-h,92px);padding-top:0;padding-bottom:0;z-index:500;background:var(--bg)}
+.subtabs{display:flex;gap:.2rem;flex-wrap:wrap;border-bottom:1px solid var(--border)}
+.subtab{font-family:var(--sans);font-size:.92rem;font-weight:600;color:var(--muted);background:none;border:none;border-bottom:2px solid transparent;padding:.65rem 1.15rem;cursor:pointer;transition:color .15s,border-color .15s;margin-bottom:-1px;white-space:nowrap}
+.subtab:hover{color:var(--text)}
+.subtab-active{color:var(--text);border-bottom-color:#f52e14}
+body[data-cursub="overview"] [data-sub]:not([data-sub="overview"]){display:none!important}
+body[data-cursub="risk"] [data-sub]:not([data-sub="risk"]){display:none!important}
+body[data-cursub="funds"] [data-sub]:not([data-sub="funds"]){display:none!important}
+body[data-cursub="data"] [data-sub]:not([data-sub="data"]){display:none!important}
+@media(max-width:600px){.subtabs{overflow-x:auto;-webkit-overflow-scrolling:touch}.subtab{font-size:.82rem;padding:.55rem .85rem}}
 
 /* ── UPLOAD GRID ── */
 .upload-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
@@ -963,7 +977,7 @@ footer{padding:2.2rem 0;border-top:1px solid var(--border);position:relative;z-i
   .wrap{padding:0 .85rem}
 
   /* Hero */
-  .hero{padding:114px 0 2rem;gap:1rem}
+  .hero{padding:1.4rem 0 2rem;gap:1rem}
   .hero-kicker{font-size:.56rem;gap:.5rem;margin-bottom:1.25rem}
   .hero-system{font-size:.5rem;gap:.7rem;margin-bottom:1.2rem}
   .hero-system::before{width:28px}
@@ -1314,7 +1328,7 @@ tbody tr:hover{ background:rgba(245, 32, 20, .04) !important }
   .mobile-tab-bar{display:block}
   .nav-tabs{display:none!important}
   body{padding-bottom:72px}
-  .hero{grid-template-columns:1fr!important;padding:88px 0 2rem!important;gap:1.25rem!important}
+  .hero{grid-template-columns:1fr!important;padding:1.2rem 0 2rem!important;gap:1.25rem!important}
   .hero-left,.meta-panel{width:100%!important;max-width:100%!important}
   .kpi-row{grid-template-columns:repeat(2,1fr)!important}
   .upload-grid{grid-template-columns:repeat(2,1fr)!important}
@@ -1336,7 +1350,7 @@ tbody tr:hover{ background:rgba(245, 32, 20, .04) !important }
 @media(max-width:430px){
   .wrap{padding:0 1rem!important}
   .nav-inner{padding:0 1rem!important}
-  .hero{padding:82px 0 1.5rem!important;gap:1rem!important}
+  .hero{padding:1rem 0 1.5rem!important;gap:1rem!important}
   .hero-brand{font-size:clamp(2rem,9vw,2.8rem)!important;margin-bottom:.75rem!important}
   .hero-title{font-size:clamp(2.4rem,11vw,3.4rem)!important}
   .hero-sub{font-size:.83rem!important;line-height:1.68!important;margin-bottom:1.1rem!important}
@@ -1415,7 +1429,7 @@ tbody tr:hover{ background:rgba(245, 32, 20, .04) !important }
 }
 </style>
 </head>
-<body class="boot-pending">
+<body class="boot-pending" data-cursub="overview">
 
 <div id="boot-splash" role="status" aria-live="polite">
   <div class="boot-shell">
@@ -1460,8 +1474,18 @@ tbody tr:hover{ background:rgba(245, 32, 20, .04) !important }
   </div>
 </nav>
 
+<!-- QUANT SUB-TAB NAV -->
+<div class="wrap subtab-wrap" data-page="quant">
+  <div class="subtabs" role="tablist" aria-label="Dashboard sections">
+    <button type="button" class="subtab subtab-active" data-sub-btn="overview" role="tab" aria-selected="true">Overview</button>
+    <button type="button" class="subtab" data-sub-btn="risk" role="tab" aria-selected="false">Risk</button>
+    <button type="button" class="subtab" data-sub-btn="funds" role="tab" aria-selected="false">Funds</button>
+    <button type="button" class="subtab" data-sub-btn="data" role="tab" aria-selected="false">Data &amp; alerts</button>
+  </div>
+</div>
+
 <!-- FIRST-RUN CHECKLIST -->
-<div class="wrap" data-page="quant" id="onboard-wrap" style="padding-bottom:0">
+<div class="wrap" data-page="quant" data-sub="overview" id="onboard-wrap" style="padding-bottom:0">
   <section class="onboard" id="onboard">
     <div class="onboard-head">
       <div>
@@ -1497,7 +1521,7 @@ tbody tr:hover{ background:rgba(245, 32, 20, .04) !important }
 </div>
 
 <!-- RESTORED DASHBOARD HERO -->
-<div class="wrap" data-page="quant">
+<div class="wrap" data-page="quant" data-sub="overview">
   <header class="hero">
     <div class="hero-gl" aria-hidden="true"></div>
     <div class="hero-left">
@@ -1756,7 +1780,7 @@ tbody tr:hover{ background:rgba(245, 32, 20, .04) !important }
 </div>
 
 <!-- UPLOADS (moved to quant tab) -->
-<div class="wrap" data-page="quant">
+<div class="wrap" data-page="quant" data-sub="data">
   <section class="sec sec-alt" id="uploads">
     <div class="sec-head">
       <h2 class="sec-title">Data Uploads</h2>
@@ -1777,7 +1801,7 @@ tbody tr:hover{ background:rgba(245, 32, 20, .04) !important }
 <div class="divider" data-page="quant"></div>
 
 <!-- METRICS -->
-<div class="wrap" data-page="quant">
+<div class="wrap" data-page="quant" data-sub="overview">
   <section class="sec sec-alt" id="metrics">
     <div class="sec-head">
       <h2 class="sec-title">Portfolio Metrics</h2>
@@ -1961,7 +1985,7 @@ tbody tr:hover{ background:rgba(245, 32, 20, .04) !important }
 <div class="divider" data-page="quant"></div>
 
 <!-- BULLION -->
-<div class="wrap" data-page="quant">
+<div class="wrap" data-page="quant" data-sub="data">
   <section class="sec" id="bullion">
     <div class="sec-head">
       <h2 class="sec-title">Bullion Tracking</h2>
@@ -2006,7 +2030,7 @@ tbody tr:hover{ background:rgba(245, 32, 20, .04) !important }
 <div class="divider" data-page="quant"></div>
 
 <!-- DATA QUALITY -->
-<div class="wrap" data-page="quant">
+<div class="wrap" data-page="quant" data-sub="data">
   <section class="sec">
     <div class="sec-head">
       <h2 class="sec-title">Data Quality</h2>
@@ -2052,7 +2076,7 @@ tbody tr:hover{ background:rgba(245, 32, 20, .04) !important }
 <div class="divider" data-page="quant"></div>
 
 <!-- FUNDS YOU OWN -->
-<div class="wrap" data-page="quant">
+<div class="wrap" data-page="quant" data-sub="funds">
   <section class="sec funds-sec" id="your-funds">
     <div class="sec-head">
       <h2 class="sec-title">Inside Your Funds</h2>
@@ -2070,7 +2094,7 @@ tbody tr:hover{ background:rgba(245, 32, 20, .04) !important }
 
 
 <!-- PER-HOLDING RISK -->
-<div class="wrap" data-page="quant">
+<div class="wrap" data-page="quant" data-sub="risk">
   <section class="sec sec-alt hrisk-sec" id="holding-risk">
     <div class="sec-head">
       <h2 class="sec-title">Where The Risk Is</h2>
@@ -2106,7 +2130,7 @@ tbody tr:hover{ background:rgba(245, 32, 20, .04) !important }
 </div>
 
 <!-- LOOK-THROUGH: what the portfolio actually holds -->
-<div class="wrap" data-page="quant">
+<div class="wrap" data-page="quant" data-sub="funds">
   <section class="sec lt-sec" id="lookthrough">
     <div class="sec-head">
       <h2 class="sec-title">What You Actually Hold</h2>
@@ -2151,7 +2175,7 @@ tbody tr:hover{ background:rgba(245, 32, 20, .04) !important }
 </div>
 
 <!-- RISK SIGNALS -->
-<div class="wrap" data-page="quant">
+<div class="wrap" data-page="quant" data-sub="risk">
   <section class="sec sec-alt" id="risk">
     <div class="risk-header">
       <div>
@@ -2246,7 +2270,7 @@ tbody tr:hover{ background:rgba(245, 32, 20, .04) !important }
 
 <div class="divider" data-page="quant" id="correlation-wrap-divider"></div>
 
-<div class="wrap" data-page="quant" id="correlation-matrix-wrap">
+<div class="wrap" data-page="quant" data-sub="risk" id="correlation-matrix-wrap">
   <section class="sec sec-alt">
     <div class="sec-head">
       <h2 class="sec-title">Holding Correlations</h2>
@@ -2261,7 +2285,7 @@ tbody tr:hover{ background:rgba(245, 32, 20, .04) !important }
 
 <div class="divider" data-page="quant" id="factor-exposure-divider"></div>
 
-<div class="wrap" data-page="quant" id="factor-exposure-wrap">
+<div class="wrap" data-page="quant" data-sub="risk" id="factor-exposure-wrap">
   <section class="sec">
     <div class="sec-head">
       <h2 class="sec-title">Factor Exposure</h2>
@@ -2293,7 +2317,7 @@ tbody tr:hover{ background:rgba(245, 32, 20, .04) !important }
 <div class="divider" data-page="quant"></div>
 
 <!-- LIVE SIGNALS -->
-<div class="wrap" data-page="quant">
+<div class="wrap" data-page="quant" data-sub="risk">
   <section class="sec" id="live-signals">
     <div class="sec-head">
       <h2 class="sec-title">Live Signals</h2>
@@ -2355,7 +2379,7 @@ tbody tr:hover{ background:rgba(245, 32, 20, .04) !important }
 <div class="divider" data-page="quant"></div>
 
 <!-- CHARTS -->
-<div class="wrap" data-page="quant">
+<div class="wrap" data-page="quant" data-sub="overview">
   <section class="sec sec-alt" id="charts">
     <div class="sec-head">
       <h2 class="sec-title">Portfolio Charts</h2>
@@ -2415,7 +2439,7 @@ tbody tr:hover{ background:rgba(245, 32, 20, .04) !important }
 
 <!-- MONTE CARLO SIMULATION -->
 <div class="divider" data-page="quant"></div>
-<div class="wrap" data-page="quant" id="monte-carlo-wrap">
+<div class="wrap" data-page="quant" data-sub="risk" id="monte-carlo-wrap">
   <section class="sec sec-alt" id="monte-carlo">
     <div class="sec-head">
       <h2 class="sec-title">Monte Carlo Simulation</h2>
@@ -2457,7 +2481,7 @@ tbody tr:hover{ background:rgba(245, 32, 20, .04) !important }
 </div>
 
 <!-- DIP ALERTS -->
-<div class="wrap" data-page="quant">
+<div class="wrap" data-page="quant" data-sub="data">
   <section class="sec" id="alerts">
     <div class="sec-head">
       <h2 class="sec-title">Dip Alerts</h2>
@@ -2497,7 +2521,7 @@ tbody tr:hover{ background:rgba(245, 32, 20, .04) !important }
 <div class="divider" data-page="quant"></div>
 
 <!-- HOLDINGS TABLE -->
-<div class="wrap" data-page="quant">
+<div class="wrap" data-page="quant" data-sub="overview">
   <section class="sec" id="holdings">
     <div class="sec-head">
       <h2 class="sec-title">Holdings</h2>
@@ -7094,6 +7118,59 @@ tbody tr:hover{ background:rgba(245, 32, 20, .04) !important }
   }
 
   window.switchTab = switchTab;
+
+  // ── NAV HEIGHT → --nav-h (so the sticky sub-tab bar sits flush under the fixed nav) ──
+  (function trackNavHeight() {
+    var navEl = document.querySelector('nav');
+    if (!navEl) return;
+    function apply() {
+      var h = Math.round(navEl.getBoundingClientRect().height);
+      if (h > 0) document.documentElement.style.setProperty('--nav-h', h + 'px');
+    }
+    apply();
+    if (typeof ResizeObserver === 'function') {
+      try { new ResizeObserver(apply).observe(navEl); } catch (e) {}
+    }
+    window.addEventListener('resize', apply);
+    window.addEventListener('load', apply);
+    // The ticker bar populates after the portfolio loads, which can change nav height.
+    setTimeout(apply, 1200);
+    setTimeout(apply, 3000);
+  })();
+
+  // ── QUANT SUB-TABS (Overview / Risk / Funds / Data) ──
+  // Group the Quant sections so one focused view shows at a time. Visibility is
+  // via a CSS filter on body[data-cursub]; here we just flip that attribute and
+  // re-draw the canvas charts that became visible (they are 0-width while hidden).
+  window._currentSub = window._currentSub || 'overview';
+  function _redrawQuantCanvases() {
+    try {
+      if (typeof drawDonut === 'function') {
+        if (window._lastAccountSlices) drawDonut("c-account", window._lastAccountSlices);
+        if (window._lastSectorSlices) drawDonut("c-sector", window._lastSectorSlices);
+      }
+      if (typeof renderPreviewAllocation === 'function' && window._lastAccountSlices) renderPreviewAllocation(window._lastAccountSlices);
+      if (typeof drawHistoryLine === 'function' && window._fullHistory) drawHistoryLine(window._fullHistory, window._historyCostBase || 0);
+      if (typeof runMonteCarlo === 'function') runMonteCarlo();
+      if (typeof drawHoldingsBars === 'function' && window._lastHoldingsBars) drawHoldingsBars(window._lastHoldingsBars);
+    } catch (e) { /* non-fatal */ }
+  }
+  function switchSub(sub) {
+    if (!sub) return;
+    window._currentSub = sub;
+    document.body.setAttribute('data-cursub', sub);
+    document.querySelectorAll('.subtab').forEach(function(b) {
+      var on = b.getAttribute('data-sub-btn') === sub;
+      b.classList.toggle('subtab-active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    requestAnimationFrame(function() { requestAnimationFrame(_redrawQuantCanvases); });
+  }
+  window.switchSub = switchSub;
+  document.querySelectorAll('.subtab').forEach(function(b) {
+    b.addEventListener('click', function() { switchSub(b.getAttribute('data-sub-btn')); });
+  });
 
   document.querySelectorAll('.nav-tab').forEach(function(btn) {
     btn.addEventListener('click', function() {
