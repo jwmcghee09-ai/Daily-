@@ -2561,6 +2561,12 @@ h3 { font-size: 1.15rem; }
   border: 1px solid rgba(255, 255, 255, .09);
   border-radius: 11px;
   backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  /* Stay reachable while scrolling a long tab — pins under the sticky header. */
+  position: sticky;
+  top: var(--rnav-h, 88px);
+  z-index: 50;
+  box-shadow: 0 6px 18px -12px rgba(0, 0, 0, .5);
 }
 .rtab {
   flex: 1;
@@ -7744,5 +7750,22 @@ function _demoSnapshot(url) {
   .data-table { min-width: 520px; }
 }
 </style>
+<script>
+/* Measure the sticky header (nav row + ticker) into --rnav-h so the sticky
+   research tab bar pins flush beneath it, matching the dashboard sub-tabs. */
+(function trackResearchNavHeight() {
+  var nav = document.querySelector('nav.nav');
+  if (!nav) return;
+  function apply() {
+    var h = Math.round(nav.getBoundingClientRect().height);
+    if (h > 0) document.documentElement.style.setProperty('--rnav-h', h + 'px');
+  }
+  apply();
+  if (typeof ResizeObserver === 'function') { try { new ResizeObserver(apply).observe(nav); } catch (e) {} }
+  window.addEventListener('resize', apply);
+  window.addEventListener('load', apply);
+  setTimeout(apply, 1000);
+})();
+</script>
 </body>
 </html>
